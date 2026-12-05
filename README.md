@@ -10,6 +10,12 @@
 >   novas sobre burlas de Natal nas salas secretas (`fact:` em `data-levels.js`).
 > - Ícones da aplicação (instalar no ecrã, separador do navegador) com gorro de Pai Natal.
 > - Textos festivos: chegada a cada mundo, falas de entrada dos 4 bosses, «Boas Festas» no ecrã de vitória e no certificado.
+> - **natal15 — vilões de Natal:** os 3 vilões de chão deixam de ser as «bolas» azul/vermelha/verde e passam a ser o **Carvão zangado**
+>   (`vilao_round`, mini), o **Quebra-nozes soldado** (`vilao_spike`, patrulha) e o **Presente-armadilha** com dentes (`vilao_bug`, salta);
+>   balançam em vez de rodar (`game/scene.js`). A **rena voadora** usa agora a ilustração `rena-voadora.png` (fundo já removido; a caixa de
+>   colisão é só o corpo e a cabeça; agachado passas por baixo quando ela mergulha). Quatro inimigos novos em `game/hazards.js`:
+>   **duende** (avisa com «!» e investe), **pinha-ouriço** (anda e rola), **morcego de gelo** (mergulha na tua direção) e **fantasma de gelo**
+>   (persegue devagar e pára a piscar). Se o duende/pinha não couber numa plataforma pequena, entra um morcego/fantasma no lugar.
 > - **natal14 — obstáculos e inimigos mais variados** (`game/hazards.js`, novo): pingentes de gelo que caem (aviso: tremem e aparece uma
 >   sombra no chão), bolas de neve a rolar, lagos gelados onde se escorrega, tapetes rolantes (esteira do correio / das compras), chaminés
 >   que levantam o jogador (com flocos por cima), zonas de baixa gravidade (Natal no Espaço), **renas voadoras** (ondas altas ou
@@ -141,7 +147,7 @@ e abrir <http://localhost:8000>.
 ## Versões e cache
 
 Todos os ficheiros carregados pelo `index.html` e todos os `import` internos levam **a mesma**
-string `?v=…` (atualmente `20261113natal14`). Tem de ser sempre igual em todo o lado: o mesmo módulo
+string `?v=…` (atualmente `20261113natal15`). Tem de ser sempre igual em todo o lado: o mesmo módulo
 importado com strings diferentes é carregado duas vezes, como duas instâncias separadas, e os
 browsers que já têm o jogo podem ficar com uma mistura de ficheiros velhos e novos.
 

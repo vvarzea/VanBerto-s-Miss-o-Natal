@@ -1,4 +1,4 @@
-import { buildBossArt } from "./game/boss-art.js?v=20261113natal14";
+import { buildBossArt } from "./game/boss-art.js?v=20261113natal15";
 // ===== Geração de texturas Phaser/canvas — VanBerto's =====
 // Extraído de dia-crianca.js. Ficheiro 100% autocontido: cada função só
 // depende do parâmetro `scene` (instância Phaser) e de constantes locais.
@@ -350,209 +350,116 @@ function makeVilaosTextures(scene){
     }
   }
 
-  // ── Vilão Redondo — bola vermelha mais elaborada ──────────────
+  // ── NATAL: os 3 vilões de chão são agora figuras de Natal «marotas» ──────────
+  //   vilao_round (mini)    → Carvão zangado (a prenda de quem se portou mal)
+  //   vilao_spike (patrol)  → Quebra-nozes soldado (patrulha)
+  //   vilao_bug   (jumper)  → Presente-armadilha (salta; tem dentes dentro da caixa)
+  const NAVYV="#1e1b4b";
+  function vShadow(ctx,cx,y,w){ ctx.fillStyle="rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(cx,y,w,5,0,0,Math.PI*2); ctx.fill(); }
+
+  // ── Carvão zangado ───────────────────────────────────────────
   if(!scene.textures.exists("vilao_round")){
     const tex=scene.textures.createCanvas("vilao_round",64,64), ctx=tex.getContext();
-    const cx=32,cy=32;
-
-    // Sombra no chão
-    ctx.fillStyle="rgba(0,0,0,0.22)";
-    ctx.beginPath(); ctx.ellipse(cx,cy+26,20,5,0,0,Math.PI*2); ctx.fill();
-
-    // Halo externo para contraste em qualquer fundo
-    ctx.shadowColor="rgba(200,0,0,0.60)"; ctx.shadowBlur=10;
-    ctx.strokeStyle="rgba(255,255,255,0.90)"; ctx.lineWidth=4.5;
-    ctx.beginPath(); ctx.arc(cx,cy,23,0,Math.PI*2); ctx.stroke();
-    ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(0,0,0,0.30)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(cx,cy,25,0,Math.PI*2); ctx.stroke();
-
-    // Corpo — gradiente esférico rico
-    const gr=ctx.createRadialGradient(cx-8,cy-8,2,cx,cy,22);
-    gr.addColorStop(0,"#ff7070");
-    gr.addColorStop(0.25,"#ee1111");
-    gr.addColorStop(0.65,"#bb0000");
-    gr.addColorStop(1,"#6a0000");
-    ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
-
-    // Padrão de pintas (marcas de perigo — como cogumelo venenoso)
-    const spots = [[cx-8,cy-8,4.5],[cx+8,cy-5,3.5],[cx-5,cy+8,4],[cx+10,cy+7,3],[cx+1,cy-13,3]];
-    spots.forEach(([px,py,pr])=>{
-      ctx.fillStyle="rgba(255,255,255,0.22)";
-      ctx.beginPath(); ctx.arc(px,py,pr,0,Math.PI*2); ctx.fill();
-      // Borda branca da pinta
-      ctx.strokeStyle="rgba(255,255,255,0.15)"; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.arc(px,py,pr,0,Math.PI*2); ctx.stroke();
-    });
-
-    // Brilho esférico (canto sup. esq.)
-    ctx.fillStyle="rgba(255,200,200,0.40)";
-    ctx.beginPath(); ctx.ellipse(cx-8,cy-9,10,14,Math.PI*0.3,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,0.25)";
-    ctx.beginPath(); ctx.ellipse(cx-10,cy-12,5,7,Math.PI*0.3,0,Math.PI*2); ctx.fill();
-
-    // Contorno final
-    ctx.strokeStyle="#6a0000"; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(cx,cy,22,0,Math.PI*2); ctx.stroke();
-
-    // Cara malvada
-    evilEyes(ctx,cx,cy-3,"#ff0000");
-    evilMouth(ctx,cx,cy+10,"#8a0000", false);
-    santaHat(ctx,cx+1,cy-20,34,false); // NATAL
+    vShadow(ctx,32,56,19);
+    const pts=[[10,40],[8,28],[16,16],[28,9],[42,12],[53,22],[56,36],[48,50],[32,55],[18,51]];
+    const blob=(grow,fill)=>{ ctx.fillStyle=fill; ctx.beginPath(); pts.forEach(([x,y],i)=>{ const dx=x-32,dy=y-32,l=Math.hypot(dx,dy)||1,X=x+dx/l*grow,Y=y+dy/l*grow; i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); ctx.fill(); };
+    blob(3,NAVYV); blob(0,"#2b2d3a");
+    // facetas brilhantes (carvão a reluzir)
+    ctx.fillStyle="#4a4f66"; ctx.beginPath(); ctx.moveTo(16,18); ctx.lineTo(28,11); ctx.lineTo(34,22); ctx.lineTo(20,28); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#3a3d52"; ctx.beginPath(); ctx.moveTo(40,14); ctx.lineTo(52,23); ctx.lineTo(46,32); ctx.lineTo(38,22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#1b1c26"; ctx.beginPath(); ctx.moveTo(14,44); ctx.lineTo(26,52); ctx.lineTo(40,52); ctx.lineTo(50,44); ctx.lineTo(32,47); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,0.35)"; ctx.fillRect(21,17,5,2); ctx.fillRect(43,18,4,2);
+    // brasas
+    [[12,30],[53,32],[30,12]].forEach(([x,y])=>{ ctx.fillStyle="#ff7a1a"; ctx.beginPath(); ctx.arc(x,y,2.2,0,7); ctx.fill(); ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.arc(x,y,1,0,7); ctx.fill(); });
+    // olhos zangados
+    ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.ellipse(23,33,6,7,0,0,7); ctx.ellipse(41,33,6,7,0,0,7); ctx.fill();
+    ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(24,35,3.4,0,7); ctx.arc(40,35,3.4,0,7); ctx.fill();
+    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(24,35,1.5,0,7); ctx.arc(40,35,1.5,0,7); ctx.fill();
+    ctx.strokeStyle=NAVYV; ctx.lineWidth=3.2; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(15,24); ctx.lineTo(29,30); ctx.moveTo(49,24); ctx.lineTo(35,30); ctx.stroke();
+    // boca com dentes
+    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.moveTo(22,45); ctx.lineTo(27,42); ctx.lineTo(32,45); ctx.lineTo(37,42); ctx.lineTo(42,45); ctx.lineTo(37,50); ctx.lineTo(27,50); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#ffffff"; [[26,44],[34,44]].forEach(([x,y])=>{ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+3,y); ctx.lineTo(x+1.5,y+4); ctx.closePath(); ctx.fill(); });
     tex.refresh();
   }
 
-  // ── Vilão Espinhoso — azul muito mais detalhado ────────────────
+  // ── Quebra-nozes soldado ─────────────────────────────────────
   if(!scene.textures.exists("vilao_spike")){
     const tex=scene.textures.createCanvas("vilao_spike",64,64), ctx=tex.getContext();
-    const cx=32,cy=34;
-
-    // Sombra
-    ctx.fillStyle="rgba(0,0,0,0.20)";
-    ctx.beginPath(); ctx.ellipse(cx,cy+22,18,5,0,0,Math.PI*2); ctx.fill();
-
-    // Halo azul exterior
-    ctx.shadowColor="rgba(0,80,220,0.55)"; ctx.shadowBlur=10;
-    ctx.strokeStyle="rgba(255,255,255,0.88)"; ctx.lineWidth=4.5;
-    ctx.beginPath(); ctx.arc(cx,cy,23,0,Math.PI*2); ctx.stroke();
-    ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(0,0,0,0.28)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(cx,cy,25,0,Math.PI*2); ctx.stroke();
-
-    // Aura azul elétrica
-    ctx.fillStyle="rgba(50,100,255,0.18)";
-    ctx.beginPath(); ctx.arc(cx,cy,28,0,Math.PI*2); ctx.fill();
-
-    // Espinhos (8 ao redor) — antes do corpo para ficarem por baixo
-    ctx.fillStyle="#003090";
-    ctx.shadowColor="rgba(0,60,180,0.50)"; ctx.shadowBlur=4;
-    for(let si=0;si<8;si++){
-      const sa=Math.PI*2*si/8 - Math.PI*0.08;
-      const sx1=cx+Math.cos(sa)*20, sy1=cy+Math.sin(sa)*20;
-      const sx2=cx+Math.cos(sa)*30, sy2=cy+Math.sin(sa)*30;
-      const sxL=cx+Math.cos(sa+0.25)*21, syL=cy+Math.sin(sa+0.25)*21;
-      const sxR=cx+Math.cos(sa-0.25)*21, syR=cy+Math.sin(sa-0.25)*21;
-      ctx.beginPath(); ctx.moveTo(sx2,sy2); ctx.lineTo(sxL,syL); ctx.lineTo(sxR,syR); ctx.closePath(); ctx.fill();
-    }
-    ctx.shadowBlur=0;
-
-    // Corpo principal — gradiente azul elétrico
-    const gr=ctx.createRadialGradient(cx-7,cy-7,2,cx,cy,21);
-    gr.addColorStop(0,"#80b0ff");
-    gr.addColorStop(0.30,"#2255ee");
-    gr.addColorStop(0.70,"#0030cc");
-    gr.addColorStop(1,"#001080");
-    ctx.beginPath(); ctx.arc(cx,cy,21,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
-
-    // Padrão de circuitos (linhas azuis brilhantes)
-    ctx.strokeStyle="rgba(150,200,255,0.35)"; ctx.lineWidth=1;
-    ctx.lineCap="round";
-    [[cx-6,cy-10,cx-6,cy-3],[cx-6,cy-3,cx+4,cy-3],[cx+4,cy-3,cx+4,cy+5],
-     [cx-12,cy+4,cx-4,cy+4],[cx+6,cy+8,cx+12,cy+2]].forEach(([x1,y1,x2,y2])=>{
-      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-    });
-    // Nódulos dos circuitos
-    ctx.fillStyle="rgba(180,220,255,0.55)";
-    [[cx-6,cy-3],[cx+4,cy+5],[cx-4,cy+4]].forEach(([nx,ny])=>{
-      ctx.beginPath(); ctx.arc(nx,ny,2,0,Math.PI*2); ctx.fill();
-    });
-
-    // Brilho esférico
-    ctx.fillStyle="rgba(160,200,255,0.38)";
-    ctx.beginPath(); ctx.ellipse(cx-7,cy-8,9,13,Math.PI*0.3,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,0.22)";
-    ctx.beginPath(); ctx.ellipse(cx-9,cy-11,5,7,Math.PI*0.3,0,Math.PI*2); ctx.fill();
-
-    // Contorno
-    ctx.strokeStyle="#001580"; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(cx,cy,21,0,Math.PI*2); ctx.stroke();
-
-    evilEyes(ctx,cx,cy-2,"#0044ff");
-    evilMouth(ctx,cx,cy+10,"#001080", false);
-    santaHat(ctx,cx+1,cy-17,32,true); // NATAL
+    vShadow(ctx,32,60,17);
+    // botas
+    ctx.fillStyle=NAVYV; ctx.fillRect(17,50,13,10); ctx.fillRect(34,50,13,10);
+    ctx.fillStyle="#222"; ctx.fillRect(18,51,11,8); ctx.fillRect(35,51,11,8);
+    // casaco vermelho com botões dourados
+    ctx.fillStyle=NAVYV; ctx.fillRect(14,26,36,27);
+    ctx.fillStyle="#c81e2d"; ctx.fillRect(16,28,32,23);
+    ctx.fillStyle="#ffd23f"; ctx.fillRect(14,44,36,3);
+    ctx.fillStyle="#ffffff"; ctx.fillRect(30,28,4,17);
+    [32,38].forEach(y=>{ ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.arc(32,y,2,0,7); ctx.fill(); });
+    // dragonas
+    ctx.fillStyle=NAVYV; ctx.fillRect(10,25,12,7); ctx.fillRect(42,25,12,7);
+    ctx.fillStyle="#ffd23f"; ctx.fillRect(11,26,10,5); ctx.fillRect(43,26,10,5);
+    // braços
+    ctx.fillStyle=NAVYV; ctx.fillRect(7,31,9,18); ctx.fillRect(48,31,9,18);
+    ctx.fillStyle="#c81e2d"; ctx.fillRect(8,32,7,12); ctx.fillRect(49,32,7,12);
+    ctx.fillStyle="#ffffff"; ctx.fillRect(8,44,7,5); ctx.fillRect(49,44,7,5);
+    // cara
+    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(32,19,12,0,7); ctx.fill();
+    ctx.fillStyle="#f3c7a0"; ctx.beginPath(); ctx.arc(32,19,10,0,7); ctx.fill();
+    ctx.fillStyle="#e07a7a"; ctx.beginPath(); ctx.arc(23,22,2.6,0,7); ctx.arc(41,22,2.6,0,7); ctx.fill();
+    // chapéu alto com placa dourada
+    ctx.fillStyle=NAVYV; ctx.fillRect(18,0,28,13);
+    ctx.fillStyle="#1d2a6b"; ctx.fillRect(20,2,24,10);
+    ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.moveTo(32,3); ctx.lineTo(36,7); ctx.lineTo(32,11); ctx.lineTo(28,7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle=NAVYV; ctx.fillRect(16,11,32,4); ctx.fillStyle="#ffd23f"; ctx.fillRect(17,12,30,2);
+    // sobrolho zangado, olhos, bigode e boca de quebra-nozes
+    ctx.strokeStyle=NAVYV; ctx.lineWidth=2.6; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(23,15); ctx.lineTo(29,18); ctx.moveTo(41,15); ctx.lineTo(35,18); ctx.stroke();
+    ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(27,20,2.8,0,7); ctx.arc(37,20,2.8,0,7); ctx.fill();
+    ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(27.5,20.5,1.5,0,7); ctx.arc(36.5,20.5,1.5,0,7); ctx.fill();
+    ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.moveTo(32,22); ctx.quadraticCurveTo(24,22,20,26); ctx.quadraticCurveTo(26,28,32,25); ctx.quadraticCurveTo(38,28,44,26); ctx.quadraticCurveTo(40,22,32,22); ctx.fill();
+    ctx.strokeStyle=NAVYV; ctx.lineWidth=1.6; ctx.stroke();
+    ctx.fillStyle=NAVYV; ctx.fillRect(25,28,14,5);
+    ctx.fillStyle="#ffffff"; for(let x=26;x<38;x+=4) ctx.fillRect(x,28,3,3);
     tex.refresh();
   }
 
-  // ── Vilão Inseto — verde muito mais elaborado ──────────────────
+  // ── Presente-armadilha (mímico) ──────────────────────────────
   if(!scene.textures.exists("vilao_bug")){
     const tex=scene.textures.createCanvas("vilao_bug",64,64), ctx=tex.getContext();
-    const cx=32,cy=30;
-
-    // Sombra
-    ctx.fillStyle="rgba(0,0,0,0.22)";
-    ctx.beginPath(); ctx.ellipse(cx,cy+28,22,6,0,0,Math.PI*2); ctx.fill();
-
-    // Halo verde exterior
-    ctx.shadowColor="rgba(0,160,0,0.55)"; ctx.shadowBlur=10;
-    ctx.strokeStyle="rgba(255,255,255,0.82)"; ctx.lineWidth=4.5;
-    ctx.beginPath(); ctx.arc(cx,cy,23,0,Math.PI*2); ctx.stroke();
-    ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(0,0,0,0.22)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(cx,cy,25,0,Math.PI*2); ctx.stroke();
-
-    // Corpo principal — gradiente verde rico
-    const gr=ctx.createRadialGradient(cx-6,cy-6,2,cx,cy,21);
-    gr.addColorStop(0,"#90ff50");
-    gr.addColorStop(0.35,"#30b020");
-    gr.addColorStop(0.70,"#0d7010");
-    gr.addColorStop(1,"#044806");
-    ctx.beginPath(); ctx.arc(cx,cy,21,0,Math.PI*2); ctx.fillStyle=gr; ctx.fill();
-
-    // Patas (3 de cada lado, com articulações)
-    ctx.strokeStyle="#1a6010"; ctx.lineWidth=2.5; ctx.lineCap="round";
-    for(let pi=0;pi<3;pi++){
-      const py=cy-5+pi*7;
-      // Pata esquerda — 2 segmentos com joelho
-      ctx.beginPath(); ctx.moveTo(cx-21,py); ctx.lineTo(cx-28,py-5); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx-28,py-5); ctx.lineTo(cx-35,py+4); ctx.stroke();
-      // Garra esquerda
-      ctx.fillStyle="#064806"; ctx.beginPath(); ctx.arc(cx-35,py+4,3.5,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle="#1a6010"; ctx.lineWidth=1; ctx.stroke();
-      // Pata direita
-      ctx.strokeStyle="#1a6010"; ctx.lineWidth=2.5;
-      ctx.beginPath(); ctx.moveTo(cx+21,py); ctx.lineTo(cx+28,py-5); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx+28,py-5); ctx.lineTo(cx+35,py+4); ctx.stroke();
-      ctx.fillStyle="#064806"; ctx.beginPath(); ctx.arc(cx+35,py+4,3.5,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle="#1a6010"; ctx.lineWidth=1; ctx.stroke();
-    }
-
-    // Antenas curvas com bola brilhante
-    ctx.strokeStyle="#064806"; ctx.lineWidth=2.5; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(cx-7,cy-20); ctx.quadraticCurveTo(cx-18,cy-36,cx-11,cy-45); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx+7,cy-20); ctx.quadraticCurveTo(cx+18,cy-36,cx+11,cy-45); ctx.stroke();
-    // Bolas das antenas com brilho
-    ctx.shadowColor="rgba(255,100,50,0.70)"; ctx.shadowBlur=6;
-    ctx.fillStyle="#ff5520";
-    ctx.beginPath(); ctx.arc(cx-11,cy-45,5.5,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx+11,cy-45,5.5,0,Math.PI*2); ctx.fill();
-    ctx.shadowBlur=0;
-    ctx.strokeStyle="#c04000"; ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.arc(cx-11,cy-45,5.5,0,Math.PI*2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx+11,cy-45,5.5,0,Math.PI*2); ctx.stroke();
-    // Brilho nas bolas
-    ctx.fillStyle="rgba(255,220,180,0.65)";
-    ctx.beginPath(); ctx.arc(cx-13,cy-47,2,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx+9,cy-47,2,0,Math.PI*2); ctx.fill();
-
-    // Segmentos do abdómen (3 anéis)
-    ctx.strokeStyle="rgba(0,80,0,0.45)"; ctx.lineWidth=1.5;
-    for(let s=0;s<3;s++){
-      ctx.beginPath(); ctx.ellipse(cx,cy-3+s*9,16,3,0,0,Math.PI); ctx.stroke();
-    }
-
-    // Brilho esférico
-    ctx.fillStyle="rgba(200,255,150,0.28)";
-    ctx.beginPath(); ctx.ellipse(cx-7,cy-8,9,13,Math.PI*0.3,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,0.20)";
-    ctx.beginPath(); ctx.ellipse(cx-9,cy-11,5,7,Math.PI*0.3,0,Math.PI*2); ctx.fill();
-
-    // Contorno final
-    ctx.strokeStyle="#044806"; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(cx,cy,21,0,Math.PI*2); ctx.stroke();
-
-    evilEyes(ctx,cx,cy-2,"#00aa00");
-    evilMouth(ctx,cx,cy+10,"#0a5000", true); // babas no inseto — mais assustador!
-    santaHat(ctx,cx+1,cy-17,34,false); // NATAL
+    vShadow(ctx,32,60,21);
+    // caixa
+    ctx.fillStyle=NAVYV; ctx.fillRect(9,28,46,32);
+    ctx.fillStyle="#2a9d5c"; ctx.fillRect(11,30,42,28);
+    ctx.fillStyle="#37b86e"; ctx.fillRect(11,30,42,6);
+    // fita vertical
+    ctx.fillStyle=NAVYV; ctx.fillRect(27,28,10,32);
+    ctx.fillStyle="#e53935"; ctx.fillRect(29,30,6,28);
+    // boca: abertura escura com dentes (dentro da caixa)
+    ctx.fillStyle=NAVYV; ctx.fillRect(13,34,38,14);
+    ctx.fillStyle="#3a0b12"; ctx.fillRect(15,36,34,10);
+    ctx.fillStyle="#ffffff";
+    for(let x=15;x<49;x+=6){ ctx.beginPath(); ctx.moveTo(x,36); ctx.lineTo(x+5,36); ctx.lineTo(x+2.5,42); ctx.closePath(); ctx.fill(); }
+    for(let x=18;x<47;x+=6){ ctx.beginPath(); ctx.moveTo(x,46); ctx.lineTo(x+5,46); ctx.lineTo(x+2.5,40); ctx.closePath(); ctx.fill(); }
+    // língua
+    ctx.fillStyle="#e0525f"; ctx.beginPath(); ctx.ellipse(32,45,6,2.5,0,0,7); ctx.fill();
+    // olhos a espreitar por cima da abertura
+    ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.ellipse(21,30,6,5.5,0,0,7); ctx.ellipse(43,30,6,5.5,0,0,7); ctx.fill();
+    ctx.strokeStyle=NAVYV; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(22,31,2.8,0,7); ctx.arc(42,31,2.8,0,7); ctx.fill();
+    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(22,31,1.2,0,7); ctx.arc(42,31,1.2,0,7); ctx.fill();
+    ctx.lineWidth=3; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(14,22); ctx.lineTo(26,27); ctx.moveTo(50,22); ctx.lineTo(38,27); ctx.stroke();
+    // tampa levantada (fica inclinada, com laço)
+    ctx.save(); ctx.translate(32,22); ctx.rotate(-0.12);
+    ctx.fillStyle=NAVYV; ctx.fillRect(-28,-12,56,13);
+    ctx.fillStyle="#7c3aed"; ctx.fillRect(-26,-10,52,9);
+    ctx.fillStyle="#9b5cf6"; ctx.fillRect(-26,-10,52,3);
+    ctx.fillStyle=NAVYV; ctx.fillRect(-6,-12,12,13); ctx.fillStyle="#e53935"; ctx.fillRect(-4,-10,8,9);
+    // laço
+    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.ellipse(-9,-16,9,6,-0.4,0,7); ctx.ellipse(9,-16,9,6,0.4,0,7); ctx.fill();
+    ctx.fillStyle="#e53935"; ctx.beginPath(); ctx.ellipse(-9,-16,7,4.2,-0.4,0,7); ctx.ellipse(9,-16,7,4.2,0.4,0,7); ctx.fill();
+    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(0,-15,4.5,0,7); ctx.fill(); ctx.fillStyle="#c62828"; ctx.beginPath(); ctx.arc(0,-15,3,0,7); ctx.fill();
+    ctx.restore();
     tex.refresh();
   }
 } // fim makeVilaosTextures
