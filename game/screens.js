@@ -7,23 +7,23 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { renderAlbum, resetAllProgress } from "./artefacts.js?v=20261113natal14";
-import { btnMute, btnPause } from "./dom.js?v=20261113natal14";
-import { playLevelTransition } from "./door.js?v=20261113natal14";
-import { loadLevel, updateHearts } from "./level.js?v=20261113natal14";
-import { BG_FILES } from "./map.js?v=20261113natal14";
-import { closeOverlay, openOverlay, saveGame } from "./overlays.js?v=20261113natal14";
-import { showHistory } from "./quiz.js?v=20261113natal14";
-import { showPauseScreen } from "./scene.js?v=20261113natal14";
-import { _certificateOpenedFrom, difficulty, getStartLives, mapProgress, pausedByTeacher, playerName, powerHaloGfx, sceneRef, score, scoreText, setDifficulty, set__certificateOpenedFrom, set__overlayPaused, set_awaitingQuiz, set_currentLevel, set_lives, set_livesLostThisLevel, set_pausedByTeacher, set_score, shadowGfx } from "./state.js?v=20261113natal14";
-import { adventureScore, globalStats, medalTextCert, medalTier, updatePlayTime } from "./stats.js?v=20261113natal14";
-import { toggleFullscreen } from "./ui.js?v=20261113natal14";
-import { ensureAudio, SFX, isMuted, toggleMuted } from "../audio.js?v=20261113natal14";
-import { renderAchievements, unlockedAchievements } from "../achievements.js?v=20261113natal14";
-import { LEVELS } from "../data-levels.js?v=20261113natal14";
-import { totalStarsEarned, levelStars } from "../stars.js?v=20261113natal14";
-import { ACHIEVEMENTS_DEFS } from "../data-progression.js?v=20261113natal14";
-import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal14";
+import { renderAlbum, resetAllProgress } from "./artefacts.js?v=20261113natal15";
+import { btnMute, btnPause } from "./dom.js?v=20261113natal15";
+import { playLevelTransition } from "./door.js?v=20261113natal15";
+import { loadLevel, updateHearts } from "./level.js?v=20261113natal15";
+import { BG_FILES } from "./map.js?v=20261113natal15";
+import { closeOverlay, openOverlay, saveGame } from "./overlays.js?v=20261113natal15";
+import { showHistory } from "./quiz.js?v=20261113natal15";
+import { showPauseScreen } from "./scene.js?v=20261113natal15";
+import { _certificateOpenedFrom, difficulty, getStartLives, mapProgress, pausedByTeacher, playerName, powerHaloGfx, sceneRef, score, scoreText, setDifficulty, set__certificateOpenedFrom, set__overlayPaused, set_awaitingQuiz, set_currentLevel, set_lives, set_livesLostThisLevel, set_pausedByTeacher, set_score, shadowGfx } from "./state.js?v=20261113natal15";
+import { adventureScore, globalStats, medalTextCert, medalTier, updatePlayTime } from "./stats.js?v=20261113natal15";
+import { toggleFullscreen } from "./ui.js?v=20261113natal15";
+import { ensureAudio, SFX, isMuted, toggleMuted } from "../audio.js?v=20261113natal15";
+import { renderAchievements, unlockedAchievements } from "../achievements.js?v=20261113natal15";
+import { LEVELS } from "../data-levels.js?v=20261113natal15";
+import { totalStarsEarned, levelStars } from "../stars.js?v=20261113natal15";
+import { ACHIEVEMENTS_DEFS } from "../data-progression.js?v=20261113natal15";
+import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal15";
 
 // =====================================================
 // ===== CONQUISTAS =====

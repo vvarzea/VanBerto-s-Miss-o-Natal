@@ -7,9 +7,9 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { btnStart } from "./dom.js?v=20261113natal14";
-import { score } from "./state.js?v=20261113natal14";
-import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal14";
+import { btnStart } from "./dom.js?v=20261113natal15";
+import { score } from "./state.js?v=20261113natal15";
+import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal15";
 
 // =====================================================
 // ===== ESTATÍSTICAS GLOBAIS — rastreio persistente =====

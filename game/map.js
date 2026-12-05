@@ -7,23 +7,23 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { vbSay } from "./dialogue.js?v=20261113natal14";
-import { startOverlay } from "./dom.js?v=20261113natal14";
-import { playLevelTransition } from "./door.js?v=20261113natal14";
-import { loadLevel } from "./level.js?v=20261113natal14";
-import { openOverlay, saveGame } from "./overlays.js?v=20261113natal14";
-import { showHistory } from "./quiz.js?v=20261113natal14";
-import { initPhaser } from "./scene.js?v=20261113natal14";
-import { currentLevel, getStartLives, mapProgress, pausedByTeacher, playerName, playerNameHUD, powerHaloGfx, sceneRef, score, set__historySubOpen, set__overlayPaused, set__winOverlaySubOpen, set_currentLevel, set_lives, shadowGfx } from "./state.js?v=20261113natal14";
-import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal14";
-import { MAP_REGIONS } from "../data-progression.js?v=20261113natal14";
-import { applyBackground as applyBackgroundRaw } from "../background.js?v=20261113natal14";
-import { LEVELS, THEMES } from "../data-levels.js?v=20261113natal14";
-import { ensureAudio, SFX } from "../audio.js?v=20261113natal14";
-import { playTitleCard } from "../cinematics.js?v=20261113natal14";
-import { starsForLevel } from "../stars.js?v=20261113natal14";
-import { REGION_INTRO } from "../data-story.js?v=20261113natal14";
-import { VB_LEVEL_INTRO } from "../data-flavor.js?v=20261113natal14";
+import { vbSay } from "./dialogue.js?v=20261113natal15";
+import { startOverlay } from "./dom.js?v=20261113natal15";
+import { playLevelTransition } from "./door.js?v=20261113natal15";
+import { loadLevel } from "./level.js?v=20261113natal15";
+import { openOverlay, saveGame } from "./overlays.js?v=20261113natal15";
+import { showHistory } from "./quiz.js?v=20261113natal15";
+import { initPhaser } from "./scene.js?v=20261113natal15";
+import { currentLevel, getStartLives, mapProgress, pausedByTeacher, playerName, playerNameHUD, powerHaloGfx, sceneRef, score, set__historySubOpen, set__overlayPaused, set__winOverlaySubOpen, set_currentLevel, set_lives, shadowGfx } from "./state.js?v=20261113natal15";
+import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal15";
+import { MAP_REGIONS } from "../data-progression.js?v=20261113natal15";
+import { applyBackground as applyBackgroundRaw } from "../background.js?v=20261113natal15";
+import { LEVELS, THEMES } from "../data-levels.js?v=20261113natal15";
+import { ensureAudio, SFX } from "../audio.js?v=20261113natal15";
+import { playTitleCard } from "../cinematics.js?v=20261113natal15";
+import { starsForLevel } from "../stars.js?v=20261113natal15";
+import { REGION_INTRO } from "../data-story.js?v=20261113natal15";
+import { VB_LEVEL_INTRO } from "../data-flavor.js?v=20261113natal15";
 
 
 // ===== Dicas =====

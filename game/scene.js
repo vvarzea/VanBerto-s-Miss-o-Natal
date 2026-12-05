@@ -7,33 +7,33 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { loadBossArt } from "./boss-art.js?v=20261113natal14";
-import { onPlatformCollide, getWindX, resetKeys } from "./blocks.js?v=20261113natal14";
-import { iceAdjustVx } from "./hazards.js?v=20261113natal14";
-import { createArtOrbs } from "./artefacts.js?v=20261113natal14";
-import { updateBossFight } from "./boss-combat.js?v=20261113natal14";
-import { btnCloseQuiz, btnMute, btnPause, btnRestart, btnRestartGame, gameOverOverlay, historyOverlay, quizOverlay, startOverlay, winOverlay } from "./dom.js?v=20261113natal14";
-import { playLevelTransition } from "./door.js?v=20261113natal14";
-import { pickPraise, showFloat } from "./feedback.js?v=20261113natal14";
-import { createTouchInput } from "./input.js?v=20261113natal14";
-import { onCollectItem, onHitMalware, poweredCountdownVal } from "./items.js?v=20261113natal14";
-import { loadLevel, updateHUD, updateHearts, updateProgressBar } from "./level.js?v=20261113natal14";
-import { BG_FILES, _bootLevelIdx, bgKeyForLevel, prefersReducedMotion, renderMap, setupBackgroundLoading } from "./map.js?v=20261113natal14";
-import { SECONDARY_OVERLAYS, closeAllSecondaryOverlays, loadGame, openOverlay, saveGame } from "./overlays.js?v=20261113natal14";
-import { quizStats, resetQuizStats, showHistory, usedQuizByLevel, usedQuizByTheme } from "./quiz.js?v=20261113natal14";
-import { exitCrouch, setCrouchHitbox, tryEnterPipe } from "./rooms.js?v=20261113natal14";
-import { COYOTE_MS, GRAVITY, JUMP_BUFFER_MS, _critterSession, _doorAnimRunning, _doorWatchdogTimer, _hudDirty, _landingCheckTimer, _overlayPaused, _pipeDownWasHeld, _pipeWarping, _suppressCrouchUntilRelease, awaitingQuiz, awaitingStory, balloons, bossState, controlsInvertedUntil, coyoteUntil, critters, currentLevel, cursors, door, doorOverlap, doubleJumpActive, doubleJumpUsed, getStartLives, hazards, inBossFight, inSecretRoom, invuln, isCrouching, itemsGroup, jumpBufferedUntil, keyS, keySpace, lives, malwareGroup, mapProgress, pauseOverlayGfx, pausedByTeacher, pipes, platforms, player, powerHaloGfx, powered, progressBg, progressFill, resetPipeWarpState, sceneRef, score, scoreText, set__doorAnimRunning, set__doorWatchdogTimer, set__historySubOpen, set__hudDirty, set__landingCheckTimer, set__overlayPaused, set__pipeDownWasHeld, set__suppressCrouchUntilRelease, set_awaitingQuiz, set_awaitingStory, set_coyoteUntil, set_cursors, set_difficultyBadge, set_doorOverlap, set_doubleJumpUsed, set_heartsGfx, set_hudText, set_isCrouching, set_itemCountText, set_itemsGroup, set_jumpBufferedUntil, set_keyS, set_keySpace, set_lives, set_livesLostThisLevel, set_malwareGroup, set_pauseOverlayGfx, set_pausedByTeacher, set_platforms, set_player, set_playerNameHUD, set_powerHaloGfx, set_powerIndicator, set_progressBg, set_progressFill, set_sceneRef, set_score, set_scoreText, set_shadowGfx, set_sunAngle, set_tipText, set_transitionGfx, set_transitionLabel, shadowGfx, starPower, starPowerCountVal, sunAngle, touch, updateDifficultyBadge } from "./state.js?v=20261113natal14";
-import { flushScoreToStats } from "./stats.js?v=20261113natal14";
-import { applyVanBertoTexture, scheduleBlink, triggerVanBertoWink } from "./vanberto.js?v=20261113natal14";
-import { updateDecorativePipeReactions, updateHazards, updateMovingPlatforms, updatePipeHintSign, updateSecretSigns, updateSecrets, updateSigns, updateTrampolines } from "./world.js?v=20261113natal14";
-import { makeTextures } from "../textures.js?v=20261113natal14";
-import { initBackground, drawSun, NIGHT_THEMES, drawStars, clouds, drawCloud, updateTrail, updateFootsteps, updateDoorGlow, updatePlatformDecor, bgConfetti } from "../background.js?v=20261113natal14";
-import { isMuted, ensureAudio, SFX, beep } from "../audio.js?v=20261113natal14";
-import { LEVELS, THEMES } from "../data-levels.js?v=20261113natal14";
-import { ACHIEVEMENTS_DEFS } from "../data-progression.js?v=20261113natal14";
-import { unlockedAchievements } from "../achievements.js?v=20261113natal14";
-import { totalStarsEarned } from "../stars.js?v=20261113natal14";
-import { PAUSE_TIPS } from "../data-flavor.js?v=20261113natal14";
+import { loadBossArt } from "./boss-art.js?v=20261113natal15";
+import { onPlatformCollide, getWindX, resetKeys } from "./blocks.js?v=20261113natal15";
+import { iceAdjustVx } from "./hazards.js?v=20261113natal15";
+import { createArtOrbs } from "./artefacts.js?v=20261113natal15";
+import { updateBossFight } from "./boss-combat.js?v=20261113natal15";
+import { btnCloseQuiz, btnMute, btnPause, btnRestart, btnRestartGame, gameOverOverlay, historyOverlay, quizOverlay, startOverlay, winOverlay } from "./dom.js?v=20261113natal15";
+import { playLevelTransition } from "./door.js?v=20261113natal15";
+import { pickPraise, showFloat } from "./feedback.js?v=20261113natal15";
+import { createTouchInput } from "./input.js?v=20261113natal15";
+import { onCollectItem, onHitMalware, poweredCountdownVal } from "./items.js?v=20261113natal15";
+import { loadLevel, updateHUD, updateHearts, updateProgressBar } from "./level.js?v=20261113natal15";
+import { BG_FILES, _bootLevelIdx, bgKeyForLevel, prefersReducedMotion, renderMap, setupBackgroundLoading } from "./map.js?v=20261113natal15";
+import { SECONDARY_OVERLAYS, closeAllSecondaryOverlays, loadGame, openOverlay, saveGame } from "./overlays.js?v=20261113natal15";
+import { quizStats, resetQuizStats, showHistory, usedQuizByLevel, usedQuizByTheme } from "./quiz.js?v=20261113natal15";
+import { exitCrouch, setCrouchHitbox, tryEnterPipe } from "./rooms.js?v=20261113natal15";
+import { COYOTE_MS, GRAVITY, JUMP_BUFFER_MS, _critterSession, _doorAnimRunning, _doorWatchdogTimer, _hudDirty, _landingCheckTimer, _overlayPaused, _pipeDownWasHeld, _pipeWarping, _suppressCrouchUntilRelease, awaitingQuiz, awaitingStory, balloons, bossState, controlsInvertedUntil, coyoteUntil, critters, currentLevel, cursors, door, doorOverlap, doubleJumpActive, doubleJumpUsed, getStartLives, hazards, inBossFight, inSecretRoom, invuln, isCrouching, itemsGroup, jumpBufferedUntil, keyS, keySpace, lives, malwareGroup, mapProgress, pauseOverlayGfx, pausedByTeacher, pipes, platforms, player, powerHaloGfx, powered, progressBg, progressFill, resetPipeWarpState, sceneRef, score, scoreText, set__doorAnimRunning, set__doorWatchdogTimer, set__historySubOpen, set__hudDirty, set__landingCheckTimer, set__overlayPaused, set__pipeDownWasHeld, set__suppressCrouchUntilRelease, set_awaitingQuiz, set_awaitingStory, set_coyoteUntil, set_cursors, set_difficultyBadge, set_doorOverlap, set_doubleJumpUsed, set_heartsGfx, set_hudText, set_isCrouching, set_itemCountText, set_itemsGroup, set_jumpBufferedUntil, set_keyS, set_keySpace, set_lives, set_livesLostThisLevel, set_malwareGroup, set_pauseOverlayGfx, set_pausedByTeacher, set_platforms, set_player, set_playerNameHUD, set_powerHaloGfx, set_powerIndicator, set_progressBg, set_progressFill, set_sceneRef, set_score, set_scoreText, set_shadowGfx, set_sunAngle, set_tipText, set_transitionGfx, set_transitionLabel, shadowGfx, starPower, starPowerCountVal, sunAngle, touch, updateDifficultyBadge } from "./state.js?v=20261113natal15";
+import { flushScoreToStats } from "./stats.js?v=20261113natal15";
+import { applyVanBertoTexture, scheduleBlink, triggerVanBertoWink } from "./vanberto.js?v=20261113natal15";
+import { updateDecorativePipeReactions, updateHazards, updateMovingPlatforms, updatePipeHintSign, updateSecretSigns, updateSecrets, updateSigns, updateTrampolines } from "./world.js?v=20261113natal15";
+import { makeTextures } from "../textures.js?v=20261113natal15";
+import { initBackground, drawSun, NIGHT_THEMES, drawStars, clouds, drawCloud, updateTrail, updateFootsteps, updateDoorGlow, updatePlatformDecor, bgConfetti } from "../background.js?v=20261113natal15";
+import { isMuted, ensureAudio, SFX, beep } from "../audio.js?v=20261113natal15";
+import { LEVELS, THEMES } from "../data-levels.js?v=20261113natal15";
+import { ACHIEVEMENTS_DEFS } from "../data-progression.js?v=20261113natal15";
+import { unlockedAchievements } from "../achievements.js?v=20261113natal15";
+import { totalStarsEarned } from "../stars.js?v=20261113natal15";
+import { PAUSE_TIPS } from "../data-flavor.js?v=20261113natal15";
 
 // ===== Salas secretas isoladas ("tipo os bosses") =====
 // Em vez de uma plataforma algures no mesmo mundo do nível, entrar num
@@ -76,7 +76,7 @@ function preload() {
   // Fundos dos níveis: só o do nível em que o jogo arranca e o das salas secretas
   // (fixo em todos os mundos, de propósito — ver ROOM_THEME_IDX). Os outros são
   // carregados em segundo plano por setupBackgroundLoading().
-  [bgKeyForLevel(_bootLevelIdx), "bg_sala_secreta"].forEach(k => { if (k && BG_FILES[k]) this.load.image(k, BG_FILES[k]); });
+  [bgKeyForLevel(_bootLevelIdx), "bg_sala_secreta"].forEach(k => { if (k && BG_FILES[k]) this.load.image(k, BG_FILES[k]); });  this.load.image("rena_img", "rena-voadora.png");   // rena voadora (game/hazards.js)
 }
 
 export function initPhaser() {
@@ -1020,7 +1020,7 @@ function updateGameFrame() {
     if (!m.active || !m.body) return;
     const isBoss = !!m.getData("isBoss"); // bosses não devem girar como os vilões pequenos
     const pat = m.getData("pattern") || "patrol";
-    if (pat === "rena" || pat === "boneco") return; // inimigos novos: movem-se em game/hazards.js
+    if (pat === "rena" || pat === "boneco" || m.getData("custom")) return; // inimigos novos: movem-se em game/hazards.js
     const spd = m.getData("speed") || 120;
     const dir = m.getData("dir") || 1;  // direcao guardada
 
@@ -1030,7 +1030,7 @@ function updateGameFrame() {
       if (m.x <= minL || m.body.blocked.left)  { m.setVelocityX(spd);  m.setData("dir", 1); }
       if (m.x >= minR || m.body.blocked.right) { m.setVelocityX(-spd); m.setData("dir", -1); }
       if (Math.abs(m.body.velocity.x) < 8) { m.setVelocityX(spd * dir); }
-      if (!isBoss) m.rotation += 0.012;
+      if (!isBoss) m.rotation = Math.sin(Date.now() * 0.004 + m.x * 0.03) * 0.09;   // Natal: balança, não gira (carvão/quebra-nozes/presente ficariam de pernas para o ar)
     } else if (pat === "drone_hostil") {
       // Drone Extremo — voa em patrulha horizontal (mesmo esquema de
       // minLeft/minRight do "mini"), mas SEM tocar no chão: gravidade
@@ -1083,7 +1083,7 @@ function updateGameFrame() {
       }
       // Watchdog robusto: se parou, usar direção guardada
       if (Math.abs(m.body.velocity.x) < 8) { m.setVelocityX(spd * (m.getData("dir") || 1)); }
-      if (!isBoss) m.rotation += pat === "jumper" ? 0.038 : 0.022;
+      if (!isBoss) m.rotation = Math.sin(Date.now() * (pat === "jumper" ? 0.009 : 0.005) + m.x * 0.03) * (pat === "jumper" ? 0.12 : 0.07);
     }
     if (m.body.velocity.x < -2) m.setFlipX(true);
     else if (m.body.velocity.x > 2) m.setFlipX(false);
