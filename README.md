@@ -10,11 +10,25 @@
 >   novas sobre burlas de Natal nas salas secretas (`fact:` em `data-levels.js`).
 > - Ícones da aplicação (instalar no ecrã, separador do navegador) com gorro de Pai Natal.
 > - Textos festivos: chegada a cada mundo, falas de entrada dos 4 bosses, «Boas Festas» no ecrã de vitória e no certificado.
+> - **natal18 — presente que se pisa, agarra e atira; pés que andam; sem rena** (`game/gifts.js`, novo): o **Presente-armadilha** pode ser
+>   **pisado** (cai em cima dele → fecha a tampa e fica «tonto», sem fazer mal), **agarrado** (tecla **X** ou botão 🎁 no telemóvel) e
+>   **atirado** (**X** outra vez; com ↓ pousa-o): voa, ressalta nas paredes e derruba os maus que apanhar (+50, +100, +150… em cadeia).
+>   Acorda ao fim de ~7 s (pisca no fim). Não se aplica aos bosses. Os maus passam a ter **pés que andam** (2 imagens alternadas:
+>   carvão, quebra-nozes, presente, duende e pinha; o presente encolhe os pés quando salta). **A rena voadora saiu** (código, imagem e
+>   ficheiro `rena-voadora.png`); no seu lugar entram mais morcegos/fantasmas de gelo.
+> - **natal17 — jogo todo sem rato** (`game/keyboard.js`, novo): **Esc** fecha o ecrã aberto (Opções, Estatísticas, Álbum, Conquistas,
+>   Como jogar, Mapa, Certificado, Rever erros) e, durante o jogo, abre o menu ☰ (**M** também); nunca fecha o quiz. No menu ☰ o foco vai
+>   para o 1.º botão e **↑ ↓ / Home / End** percorrem-no; ao fechar, as setas voltam a mover o VanBerto's. **Espaço** ativa o botão focado
+>   (o Phaser capturava o Espaço e os botões ficavam mudos). **Tab** fica preso dentro do ecrã/menu aberto. Cada ecrã recebe o foco ao
+>   abrir e devolve-o ao botão que o abriu ao fechar. **Anel de foco dourado** em todos os botões/campos (`:focus-visible`, só com teclado).
+>   Ajuda («Como jogar» e «Opções») atualizada com as teclas.
+> - **natal16 — drone de entregas de Natal:** o «drone hostil» (Difícil/Extremo e reforços do boss no Extremo) passa a ter gorro de Pai Natal,
+>   olhos zangados, hélices animadas e uma **prenda pendurada**. Quando passas por baixo avisa com «!» e larga uma prenda-bomba que explode
+>   em confetti ao tocar no chão (lógica em `game/hazards.js`; só nos níveis normais). Fica sem prenda ~2 s e volta a ter. Ensina que
+>   não se aceitam prendas de desconhecidos.
 > - **natal15 — vilões de Natal:** os 3 vilões de chão deixam de ser as «bolas» azul/vermelha/verde e passam a ser o **Carvão zangado**
 >   (`vilao_round`, mini), o **Quebra-nozes soldado** (`vilao_spike`, patrulha) e o **Presente-armadilha** com dentes (`vilao_bug`, salta);
->   balançam em vez de rodar (`game/scene.js`). A **rena voadora** usa agora a ilustração `rena-voadora.png` (fundo já removido; a caixa de
->   colisão é só o corpo e a cabeça; agachado passas por baixo quando ela mergulha). Quatro inimigos novos em `game/hazards.js`:
->   **duende** (avisa com «!» e investe), **pinha-ouriço** (anda e rola), **morcego de gelo** (mergulha na tua direção) e **fantasma de gelo**
+>   balançam em vez de rodar (`game/scene.js`). >   **duende** (avisa com «!» e investe), **pinha-ouriço** (anda e rola), **morcego de gelo** (mergulha na tua direção) e **fantasma de gelo**
 >   (persegue devagar e pára a piscar). Se o duende/pinha não couber numa plataforma pequena, entra um morcego/fantasma no lugar.
 > - **natal14 — obstáculos e inimigos mais variados** (`game/hazards.js`, novo): pingentes de gelo que caem (aviso: tremem e aparece uma
 >   sombra no chão), bolas de neve a rolar, lagos gelados onde se escorrega, tapetes rolantes (esteira do correio / das compras), chaminés
@@ -74,7 +88,7 @@ Sem *build step*: os ficheiros publicam-se tal como estão (GitHub Pages).
 | `fonts/` | Baloo 2 (400, 600, 700, 800) e Nunito (400, 600, 700 e 400 itálico), `woff2` latino, com as licenças OFL |
 | `phaser.min.js` | Phaser **3.90.0** minificado, servido localmente (sem CDN) |
 | `sw.js` | Service worker: modo offline (guarda o jogo na 1.ª visita; uma cache por versão) |
-| `game/` | Motor do jogo, dividido em 27 módulos (física, níveis, bosses, quiz, UI, guardar/continuar — ver «Estrutura do código») |
+| `game/` | Motor do jogo, dividido em 29 módulos (física, níveis, bosses, quiz, UI, guardar/continuar — ver «Estrutura do código») |
 | `LICENSE-Phaser.txt` | Licença MIT do Phaser (obrigatória ao distribuir o `phaser.min.js`) |
 | `_dev/` | Ferramentas de desenvolvimento (verificações, teste no Chromium, script de lançamento, conversor de fundos) e os JPG originais dos fundos (`_dev/originais/`). Não são necessárias no site publicado |
 | `data-quiz.js` | Perguntas — `QUIZ_BY_THEME` (Fácil, 185 perguntas, 3 opções) e `QUIZ_BY_THEME_AVANCADO` (Difícil e Extremo, 166 perguntas, 4 opções) —, curiosidades e artigos |
@@ -105,7 +119,9 @@ por assunto — a lista completa está no topo de `_dev/split_source.mjs`. Guia 
 | `game/scene.js` | Configuração e ciclo do Phaser (`preload`, `create`, `update`) |
 | `game/level.js`, `game/world.js`, `game/rooms.js`, `game/door.js` | Um nível: HUD, objetos do cenário, agachar/canos/salas secretas, porta e transição |
 | `game/boss-core.js`, `game/boss-attacks.js`, `game/boss-combat.js`, `game/boss-end.js` | Os 4 combates de boss, por assunto (arranque/arena, ataques, dano/derrota, vitória) |
-| `game/hazards.js` | Obstáculos e inimigos novos (pingentes, bolas a rolar, gelo, tapetes, chaminés, baixa gravidade, renas, bonecos atiradores) — ver a tabela `PLAN` |
+| `game/gifts.js` | Presente-armadilha: pisar, agarrar (X) e atirar como as carapaças do Mário |
+| `game/keyboard.js` | Acesso por teclado: Esc, M, menu ☰ com setas, Espaço nos botões, Tab preso nos ecrãs, foco ao abrir/fechar |
+| `game/hazards.js` | Obstáculos e inimigos novos (pingentes, bolas a rolar, gelo, tapetes, chaminés, baixa gravidade, duendes, pinhas, morcegos, fantasmas, bonecos atiradores) — ver a tabela `PLAN` |
 | `game/blocks.js` | Obstáculos e surpresas de cada nível (gelo fino, luzes, vento, presentes «?», blocos de gelo, flocos ❄️), gerados no fim de `loadLevel()` |
 | `game/boss-art.js` | Imagens dos 4 bosses (`boss-*.png`, recortadas) e os projéteis do Gengibre e do Boneco de Neve; se uma imagem faltar fica o desenho antigo |
 | `game/quiz.js` | Quiz do fim de nível, revisão espaçada dos erros e «Sabias que…?» |
@@ -147,7 +163,7 @@ e abrir <http://localhost:8000>.
 ## Versões e cache
 
 Todos os ficheiros carregados pelo `index.html` e todos os `import` internos levam **a mesma**
-string `?v=…` (atualmente `20261113natal15`). Tem de ser sempre igual em todo o lado: o mesmo módulo
+string `?v=…` (atualmente `20261113natal18`). Tem de ser sempre igual em todo o lado: o mesmo módulo
 importado com strings diferentes é carregado duas vezes, como duas instâncias separadas, e os
 browsers que já têm o jogo podem ficar com uma mistura de ficheiros velhos e novos.
 

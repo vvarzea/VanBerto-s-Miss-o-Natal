@@ -1,4 +1,4 @@
-import { buildBossArt } from "./game/boss-art.js?v=20261113natal15";
+import { buildBossArt } from "./game/boss-art.js?v=20261113natal18";
 // ===== Geração de texturas Phaser/canvas — VanBerto's =====
 // Extraído de dia-crianca.js. Ficheiro 100% autocontido: cada função só
 // depende do parâmetro `scene` (instância Phaser) e de constantes locais.
@@ -350,69 +350,76 @@ function makeVilaosTextures(scene){
     }
   }
 
-  // ── NATAL: os 3 vilões de chão são agora figuras de Natal «marotas» ──────────
+  // ── NATAL: os 3 vilões de chão são figuras de Natal «marotas», agora COM PÉS QUE ANDAM ──────────
   //   vilao_round (mini)    → Carvão zangado (a prenda de quem se portou mal)
   //   vilao_spike (patrol)  → Quebra-nozes soldado (patrulha)
   //   vilao_bug   (jumper)  → Presente-armadilha (salta; tem dentes dentro da caixa)
+  // Cada um tem 2 imagens (…  e …_b) com os pés em posições trocadas; game/scene.js alterna-as enquanto
+  // andam (e o presente usa a _b com os pés encolhidos no ar). vilao_bug_c = presente FECHADO e «tonto»,
+  // depois de pisado (game/gifts.js: apanha-se e atira-se).
   const NAVYV="#1e1b4b";
   function vShadow(ctx,cx,y,w){ ctx.fillStyle="rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(cx,y,w,5,0,0,Math.PI*2); ctx.fill(); }
+  function foot(ctx,x,y,w,h,fill){ ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.ellipse(x,y,w+2,h+2,0,0,7); ctx.fill(); ctx.fillStyle=fill; ctx.beginPath(); ctx.ellipse(x,y,w,h,0,0,7); ctx.fill(); }
+  function mkV(key,draw){
+    [[key,0],[key+"_b",1]].forEach(([k,f])=>{
+      if(scene.textures.exists(k)) return;
+      const tex=scene.textures.createCanvas(k,64,64), ctx=tex.getContext(); draw(ctx,f); tex.refresh();
+    });
+  }
 
   // ── Carvão zangado ───────────────────────────────────────────
-  if(!scene.textures.exists("vilao_round")){
-    const tex=scene.textures.createCanvas("vilao_round",64,64), ctx=tex.getContext();
-    vShadow(ctx,32,56,19);
+  mkV("vilao_round",(ctx,f)=>{
+    vShadow(ctx,32,61,17);
+    // pés (um sobe e o outro desce a cada passo)
+    foot(ctx,22+(f?3:-1),f?55:58.5,6.5,3.6,"#1b1c26"); foot(ctx,42+(f?-3:1),f?58.5:55,6.5,3.6,"#1b1c26");
+    ctx.save(); ctx.translate(32,29); ctx.scale(0.9,0.88); ctx.translate(-32,-32);
     const pts=[[10,40],[8,28],[16,16],[28,9],[42,12],[53,22],[56,36],[48,50],[32,55],[18,51]];
     const blob=(grow,fill)=>{ ctx.fillStyle=fill; ctx.beginPath(); pts.forEach(([x,y],i)=>{ const dx=x-32,dy=y-32,l=Math.hypot(dx,dy)||1,X=x+dx/l*grow,Y=y+dy/l*grow; i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath(); ctx.fill(); };
     blob(3,NAVYV); blob(0,"#2b2d3a");
-    // facetas brilhantes (carvão a reluzir)
     ctx.fillStyle="#4a4f66"; ctx.beginPath(); ctx.moveTo(16,18); ctx.lineTo(28,11); ctx.lineTo(34,22); ctx.lineTo(20,28); ctx.closePath(); ctx.fill();
     ctx.fillStyle="#3a3d52"; ctx.beginPath(); ctx.moveTo(40,14); ctx.lineTo(52,23); ctx.lineTo(46,32); ctx.lineTo(38,22); ctx.closePath(); ctx.fill();
     ctx.fillStyle="#1b1c26"; ctx.beginPath(); ctx.moveTo(14,44); ctx.lineTo(26,52); ctx.lineTo(40,52); ctx.lineTo(50,44); ctx.lineTo(32,47); ctx.closePath(); ctx.fill();
     ctx.fillStyle="rgba(255,255,255,0.35)"; ctx.fillRect(21,17,5,2); ctx.fillRect(43,18,4,2);
-    // brasas
     [[12,30],[53,32],[30,12]].forEach(([x,y])=>{ ctx.fillStyle="#ff7a1a"; ctx.beginPath(); ctx.arc(x,y,2.2,0,7); ctx.fill(); ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.arc(x,y,1,0,7); ctx.fill(); });
-    // olhos zangados
     ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.ellipse(23,33,6,7,0,0,7); ctx.ellipse(41,33,6,7,0,0,7); ctx.fill();
     ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(24,35,3.4,0,7); ctx.arc(40,35,3.4,0,7); ctx.fill();
     ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(24,35,1.5,0,7); ctx.arc(40,35,1.5,0,7); ctx.fill();
     ctx.strokeStyle=NAVYV; ctx.lineWidth=3.2; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(15,24); ctx.lineTo(29,30); ctx.moveTo(49,24); ctx.lineTo(35,30); ctx.stroke();
-    // boca com dentes
     ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.moveTo(22,45); ctx.lineTo(27,42); ctx.lineTo(32,45); ctx.lineTo(37,42); ctx.lineTo(42,45); ctx.lineTo(37,50); ctx.lineTo(27,50); ctx.closePath(); ctx.fill();
     ctx.fillStyle="#ffffff"; [[26,44],[34,44]].forEach(([x,y])=>{ ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+3,y); ctx.lineTo(x+1.5,y+4); ctx.closePath(); ctx.fill(); });
-    tex.refresh();
-  }
+    ctx.restore();
+  });
 
   // ── Quebra-nozes soldado ─────────────────────────────────────
-  if(!scene.textures.exists("vilao_spike")){
-    const tex=scene.textures.createCanvas("vilao_spike",64,64), ctx=tex.getContext();
-    vShadow(ctx,32,60,17);
-    // botas
-    ctx.fillStyle=NAVYV; ctx.fillRect(17,50,13,10); ctx.fillRect(34,50,13,10);
-    ctx.fillStyle="#222"; ctx.fillRect(18,51,11,8); ctx.fillRect(35,51,11,8);
-    // casaco vermelho com botões dourados
-    ctx.fillStyle=NAVYV; ctx.fillRect(14,26,36,27);
-    ctx.fillStyle="#c81e2d"; ctx.fillRect(16,28,32,23);
+  mkV("vilao_spike",(ctx,f)=>{
+    vShadow(ctx,32,61,17);
+    // botas: a marchar (uma levanta, a outra assenta)
+    const yL=f?-4:0, yR=f?0:-4;
+    ctx.fillStyle=NAVYV; ctx.fillRect(16,50+yL,15,11); ctx.fillRect(33,50+yR,15,11);
+    ctx.fillStyle="#222"; ctx.fillRect(17,51+yL,13,9); ctx.fillRect(34,51+yR,13,9);
+    ctx.fillStyle="#ffd23f"; ctx.fillRect(17,51+yL,13,2); ctx.fillRect(34,51+yR,13,2);
+    const by=f?1:0;                                   // o corpo sobe e desce um pouco a cada passo
+    ctx.save(); ctx.translate(0,by);
+    ctx.fillStyle=NAVYV; ctx.fillRect(14,26,36,26);
+    ctx.fillStyle="#c81e2d"; ctx.fillRect(16,28,32,22);
     ctx.fillStyle="#ffd23f"; ctx.fillRect(14,44,36,3);
     ctx.fillStyle="#ffffff"; ctx.fillRect(30,28,4,17);
     [32,38].forEach(y=>{ ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.arc(32,y,2,0,7); ctx.fill(); });
-    // dragonas
     ctx.fillStyle=NAVYV; ctx.fillRect(10,25,12,7); ctx.fillRect(42,25,12,7);
     ctx.fillStyle="#ffd23f"; ctx.fillRect(11,26,10,5); ctx.fillRect(43,26,10,5);
-    // braços
-    ctx.fillStyle=NAVYV; ctx.fillRect(7,31,9,18); ctx.fillRect(48,31,9,18);
-    ctx.fillStyle="#c81e2d"; ctx.fillRect(8,32,7,12); ctx.fillRect(49,32,7,12);
-    ctx.fillStyle="#ffffff"; ctx.fillRect(8,44,7,5); ctx.fillRect(49,44,7,5);
-    // cara
+    // braços a balançar ao contrário das pernas
+    const aL=f?3:-1, aR=f?-1:3;
+    ctx.fillStyle=NAVYV; ctx.fillRect(7,31+aL,9,18); ctx.fillRect(48,31+aR,9,18);
+    ctx.fillStyle="#c81e2d"; ctx.fillRect(8,32+aL,7,12); ctx.fillRect(49,32+aR,7,12);
+    ctx.fillStyle="#ffffff"; ctx.fillRect(8,44+aL,7,5); ctx.fillRect(49,44+aR,7,5);
     ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(32,19,12,0,7); ctx.fill();
     ctx.fillStyle="#f3c7a0"; ctx.beginPath(); ctx.arc(32,19,10,0,7); ctx.fill();
     ctx.fillStyle="#e07a7a"; ctx.beginPath(); ctx.arc(23,22,2.6,0,7); ctx.arc(41,22,2.6,0,7); ctx.fill();
-    // chapéu alto com placa dourada
     ctx.fillStyle=NAVYV; ctx.fillRect(18,0,28,13);
     ctx.fillStyle="#1d2a6b"; ctx.fillRect(20,2,24,10);
     ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.moveTo(32,3); ctx.lineTo(36,7); ctx.lineTo(32,11); ctx.lineTo(28,7); ctx.closePath(); ctx.fill();
     ctx.fillStyle=NAVYV; ctx.fillRect(16,11,32,4); ctx.fillStyle="#ffd23f"; ctx.fillRect(17,12,30,2);
-    // sobrolho zangado, olhos, bigode e boca de quebra-nozes
     ctx.strokeStyle=NAVYV; ctx.lineWidth=2.6; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(23,15); ctx.lineTo(29,18); ctx.moveTo(41,15); ctx.lineTo(35,18); ctx.stroke();
     ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(27,20,2.8,0,7); ctx.arc(37,20,2.8,0,7); ctx.fill();
@@ -421,47 +428,60 @@ function makeVilaosTextures(scene){
     ctx.strokeStyle=NAVYV; ctx.lineWidth=1.6; ctx.stroke();
     ctx.fillStyle=NAVYV; ctx.fillRect(25,28,14,5);
     ctx.fillStyle="#ffffff"; for(let x=26;x<38;x+=4) ctx.fillRect(x,28,3,3);
-    tex.refresh();
-  }
-
-  // ── Presente-armadilha (mímico) ──────────────────────────────
-  if(!scene.textures.exists("vilao_bug")){
-    const tex=scene.textures.createCanvas("vilao_bug",64,64), ctx=tex.getContext();
-    vShadow(ctx,32,60,21);
-    // caixa
-    ctx.fillStyle=NAVYV; ctx.fillRect(9,28,46,32);
-    ctx.fillStyle="#2a9d5c"; ctx.fillRect(11,30,42,28);
-    ctx.fillStyle="#37b86e"; ctx.fillRect(11,30,42,6);
-    // fita vertical
-    ctx.fillStyle=NAVYV; ctx.fillRect(27,28,10,32);
-    ctx.fillStyle="#e53935"; ctx.fillRect(29,30,6,28);
-    // boca: abertura escura com dentes (dentro da caixa)
-    ctx.fillStyle=NAVYV; ctx.fillRect(13,34,38,14);
-    ctx.fillStyle="#3a0b12"; ctx.fillRect(15,36,34,10);
-    ctx.fillStyle="#ffffff";
-    for(let x=15;x<49;x+=6){ ctx.beginPath(); ctx.moveTo(x,36); ctx.lineTo(x+5,36); ctx.lineTo(x+2.5,42); ctx.closePath(); ctx.fill(); }
-    for(let x=18;x<47;x+=6){ ctx.beginPath(); ctx.moveTo(x,46); ctx.lineTo(x+5,46); ctx.lineTo(x+2.5,40); ctx.closePath(); ctx.fill(); }
-    // língua
-    ctx.fillStyle="#e0525f"; ctx.beginPath(); ctx.ellipse(32,45,6,2.5,0,0,7); ctx.fill();
-    // olhos a espreitar por cima da abertura
-    ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.ellipse(21,30,6,5.5,0,0,7); ctx.ellipse(43,30,6,5.5,0,0,7); ctx.fill();
-    ctx.strokeStyle=NAVYV; ctx.lineWidth=1.8; ctx.stroke();
-    ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(22,31,2.8,0,7); ctx.arc(42,31,2.8,0,7); ctx.fill();
-    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(22,31,1.2,0,7); ctx.arc(42,31,1.2,0,7); ctx.fill();
-    ctx.lineWidth=3; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(14,22); ctx.lineTo(26,27); ctx.moveTo(50,22); ctx.lineTo(38,27); ctx.stroke();
-    // tampa levantada (fica inclinada, com laço)
-    ctx.save(); ctx.translate(32,22); ctx.rotate(-0.12);
-    ctx.fillStyle=NAVYV; ctx.fillRect(-28,-12,56,13);
-    ctx.fillStyle="#7c3aed"; ctx.fillRect(-26,-10,52,9);
-    ctx.fillStyle="#9b5cf6"; ctx.fillRect(-26,-10,52,3);
-    ctx.fillStyle=NAVYV; ctx.fillRect(-6,-12,12,13); ctx.fillStyle="#e53935"; ctx.fillRect(-4,-10,8,9);
-    // laço
-    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.ellipse(-9,-16,9,6,-0.4,0,7); ctx.ellipse(9,-16,9,6,0.4,0,7); ctx.fill();
-    ctx.fillStyle="#e53935"; ctx.beginPath(); ctx.ellipse(-9,-16,7,4.2,-0.4,0,7); ctx.ellipse(9,-16,7,4.2,0.4,0,7); ctx.fill();
-    ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(0,-15,4.5,0,7); ctx.fill(); ctx.fillStyle="#c62828"; ctx.beginPath(); ctx.arc(0,-15,3,0,7); ctx.fill();
     ctx.restore();
-    tex.refresh();
+  });
+
+  // ── Presente-armadilha (mímico): a, b = a andar/saltar; c = fechado e tonto (depois de pisado) ──────
+  function drawGift(ctx,mode){          // mode: 0 pés a, 1 pés b (também no ar), 2 fechado
+    vShadow(ctx,32,61,21);
+    const closed=mode===2;
+    // pés
+    if(closed){ foot(ctx,22,58.5,6,3.4,"#7c3aed"); foot(ctx,42,58.5,6,3.4,"#7c3aed"); }
+    else { foot(ctx,22+(mode?3:-1),mode?56:59,6.5,3.6,"#7c3aed"); foot(ctx,42+(mode?-3:1),mode?59:56,6.5,3.6,"#7c3aed"); }
+    ctx.save(); ctx.translate(0,closed?-4:-1);      // aberto: um pouco mais baixo para o laço da tampa não ser cortado
+    ctx.fillStyle=NAVYV; ctx.fillRect(9,28,46,31);
+    ctx.fillStyle="#2a9d5c"; ctx.fillRect(11,30,42,27);
+    ctx.fillStyle="#37b86e"; ctx.fillRect(11,30,42,6);
+    ctx.fillStyle=NAVYV; ctx.fillRect(27,28,10,31);
+    ctx.fillStyle="#e53935"; ctx.fillRect(29,30,6,27);
+    if(!closed){
+      ctx.fillStyle=NAVYV; ctx.fillRect(13,34,38,14);
+      ctx.fillStyle="#3a0b12"; ctx.fillRect(15,36,34,10);
+      ctx.fillStyle="#ffffff";
+      for(let x=15;x<49;x+=6){ ctx.beginPath(); ctx.moveTo(x,36); ctx.lineTo(x+5,36); ctx.lineTo(x+2.5,42); ctx.closePath(); ctx.fill(); }
+      for(let x=18;x<47;x+=6){ ctx.beginPath(); ctx.moveTo(x,46); ctx.lineTo(x+5,46); ctx.lineTo(x+2.5,40); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle="#e0525f"; ctx.beginPath(); ctx.ellipse(32,45,6,2.5,0,0,7); ctx.fill();
+      ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.ellipse(21,30,6,5.5,0,0,7); ctx.ellipse(43,30,6,5.5,0,0,7); ctx.fill();
+      ctx.strokeStyle=NAVYV; ctx.lineWidth=1.8; ctx.stroke();
+      ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(22,31,2.8,0,7); ctx.arc(42,31,2.8,0,7); ctx.fill();
+      ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(22,31,1.2,0,7); ctx.arc(42,31,1.2,0,7); ctx.fill();
+      ctx.lineWidth=3; ctx.lineCap="round"; ctx.beginPath(); ctx.moveTo(14,22); ctx.lineTo(26,27); ctx.moveTo(50,22); ctx.lineTo(38,27); ctx.stroke();
+      ctx.save(); ctx.translate(32,22); ctx.rotate(-0.12);
+      ctx.fillStyle=NAVYV; ctx.fillRect(-28,-12,56,13);
+      ctx.fillStyle="#7c3aed"; ctx.fillRect(-26,-10,52,9);
+      ctx.fillStyle="#9b5cf6"; ctx.fillRect(-26,-10,52,3);
+      ctx.fillStyle=NAVYV; ctx.fillRect(-6,-12,12,13); ctx.fillStyle="#e53935"; ctx.fillRect(-4,-10,8,9);
+      ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.ellipse(-9,-16,9,6,-0.4,0,7); ctx.ellipse(9,-16,9,6,0.4,0,7); ctx.fill();
+      ctx.fillStyle="#e53935"; ctx.beginPath(); ctx.ellipse(-9,-16,7,4.2,-0.4,0,7); ctx.ellipse(9,-16,7,4.2,0.4,0,7); ctx.fill();
+      ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(0,-15,4.5,0,7); ctx.fill(); ctx.fillStyle="#c62828"; ctx.beginPath(); ctx.arc(0,-15,3,0,7); ctx.fill();
+      ctx.restore();
+    } else {
+      // tampa fechada (assente), laço e carinha «tonta» com espirais nos olhos
+      ctx.fillStyle=NAVYV; ctx.fillRect(7,22,50,13);
+      ctx.fillStyle="#7c3aed"; ctx.fillRect(9,24,46,9); ctx.fillStyle="#9b5cf6"; ctx.fillRect(9,24,46,3);
+      ctx.fillStyle=NAVYV; ctx.fillRect(27,22,10,13); ctx.fillStyle="#e53935"; ctx.fillRect(29,24,6,9);
+      ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.ellipse(23,18,9,6,-0.4,0,7); ctx.ellipse(41,18,9,6,0.4,0,7); ctx.fill();
+      ctx.fillStyle="#e53935"; ctx.beginPath(); ctx.ellipse(23,18,7,4.2,-0.4,0,7); ctx.ellipse(41,18,7,4.2,0.4,0,7); ctx.fill();
+      ctx.fillStyle=NAVYV; ctx.beginPath(); ctx.arc(32,19,4.5,0,7); ctx.fill(); ctx.fillStyle="#c62828"; ctx.beginPath(); ctx.arc(32,19,3,0,7); ctx.fill();
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.lineCap="round";
+      [[19,46],[45,46]].forEach(([x,y])=>{ ctx.beginPath(); for(let a=0;a<12;a+=0.4){ const r=1+a*0.42; ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r); } ctx.stroke(); });
+      ctx.strokeStyle=NAVYV; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(26,53); ctx.quadraticCurveTo(32,49,38,53); ctx.stroke();
+    }
+    ctx.restore();
   }
+  mkV("vilao_bug",(ctx,f)=>drawGift(ctx,f));
+  if(!scene.textures.exists("vilao_bug_c")){ const tex=scene.textures.createCanvas("vilao_bug_c",64,64); drawGift(tex.getContext(),2); tex.refresh(); }
+
 } // fim makeVilaosTextures
 
 // ── Bosses — silhuetas próprias, uma por boss, para deixarem de ser o
@@ -2597,128 +2617,51 @@ function makeItemTextures(scene){
     tex.refresh();
   }
 
-  // Drone HOSTIL — 64×52. Inimigo aéreo exclusivo do nível Extremo (pedido:
-  // "drones maus"). Mesma família visual do item_drone (amigável, continua
-  // a existir e a dar pontos), mas paleta vermelha/laranja agressiva,
-  // silhueta mais espigada, e um único "olho" vermelho pulsante ao centro
-  // em vez do núcleo cyan + luzes verde/vermelho — para nunca se confundir
-  // com o drone bom, mesmo à distância ou num relance rápido.
-  if(!scene.textures.exists("drone_hostil")){
-    const tex=scene.textures.createCanvas("drone_hostil",64,52), ctx=tex.getContext();
-    const bx=32, by=23;
-
-    // --- AURA AMBIENTE (glow vermelho, mais intenso que a do drone bom) ---
-    const aura=ctx.createRadialGradient(bx,by,4,bx,by,30);
-    aura.addColorStop(0,"rgba(255,60,40,0.30)");
-    aura.addColorStop(1,"rgba(255,60,40,0)");
-    ctx.fillStyle=aura;
-    ctx.beginPath(); ctx.arc(bx,by,30,0,Math.PI*2); ctx.fill();
-
-    // --- 4 BRAÇOS + ANÉIS DE PLASMA VERMELHOS (atrás do corpo) ---
-    const arms=[[-22,-9],[22,-9],[-22,9],[22,9]];
-    arms.forEach(([dx,dy])=>{
-      const rx=bx+dx, ry=by+dy;
-      ctx.strokeStyle="#2a1010"; ctx.lineWidth=3; ctx.lineCap="round";
-      ctx.beginPath(); ctx.moveTo(bx+dx*0.22,by+dy*0.3); ctx.lineTo(rx,ry); ctx.stroke();
-      ctx.strokeStyle="rgba(255,90,60,0.9)"; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.moveTo(bx+dx*0.22,by+dy*0.3); ctx.lineTo(rx,ry); ctx.stroke();
-      // housing do motor — hexagonal, mais afiado (pontas em vez de faces largas)
-      ctx.fillStyle="#20100e";
-      ctx.beginPath();
-      ctx.moveTo(rx-5,ry); ctx.lineTo(rx-2,ry-4); ctx.lineTo(rx+2,ry-4);
-      ctx.lineTo(rx+5,ry); ctx.lineTo(rx+2,ry+4); ctx.lineTo(rx-2,ry+4);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle="rgba(255,90,60,0.7)"; ctx.lineWidth=0.8; ctx.stroke();
-      // anel de plasma do motor, vermelho
-      ctx.save();
-      ctx.translate(rx,ry-1); ctx.scale(1,0.38);
-      const ringGr=ctx.createRadialGradient(0,0,1,0,0,10);
-      ringGr.addColorStop(0,"rgba(255,220,200,0.95)");
-      ringGr.addColorStop(0.5,"rgba(255,70,40,0.6)");
-      ringGr.addColorStop(1,"rgba(255,70,40,0)");
-      ctx.fillStyle=ringGr;
-      ctx.shadowColor="#ff3b1a"; ctx.shadowBlur=7;
-      ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2); ctx.fill();
-      ctx.shadowBlur=0;
-      ctx.strokeStyle="rgba(255,255,255,0.7)"; ctx.lineWidth=0.9;
-      ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2); ctx.stroke();
-      ctx.restore();
+  // Drone HOSTIL — 64×52. NATAL: «drone de entregas» malicioso — corpo vermelho com gorro de Pai Natal,
+  // olhos zangados e uma PRENDA pendurada (que larga em cima de quem passa por baixo; a prenda de um
+  // desconhecido nunca se aceita). 4 texturas: com/sem prenda × 2 posições das hélices (animadas em scene.js).
+  (function(){
+    const NV="#1e1b4b";
+    function drawDrone(ctx,gift,frame){
+      ctx.lineCap="round"; ctx.lineJoin="round";
+      // braços + hélices
+      ctx.strokeStyle=NV; ctx.lineWidth=4.5; ctx.beginPath(); ctx.moveTo(20,22); ctx.lineTo(9,11); ctx.moveTo(44,22); ctx.lineTo(55,11); ctx.stroke();
+      ctx.strokeStyle="#9aa6b8"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(20,22); ctx.lineTo(9,11); ctx.moveTo(44,22); ctx.lineTo(55,11); ctx.stroke();
+      [9,55].forEach(x=>{
+        ctx.fillStyle="rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(x,9,frame?8:12,frame?3.4:2.4,0,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle=NV; ctx.lineWidth=1.4; ctx.stroke();
+        ctx.fillStyle=NV; ctx.beginPath(); ctx.arc(x,10,2,0,Math.PI*2); ctx.fill();
+      });
+      // patins
+      ctx.strokeStyle=NV; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(22,31); ctx.lineTo(20,36); ctx.lineTo(28,36); ctx.moveTo(42,31); ctx.lineTo(44,36); ctx.lineTo(36,36); ctx.stroke();
+      // prenda pendurada
+      if(gift){
+        ctx.strokeStyle=NV; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(26,31); ctx.lineTo(25,40); ctx.moveTo(38,31); ctx.lineTo(39,40); ctx.stroke();
+        ctx.fillStyle=NV; ctx.fillRect(22,39,20,13);
+        ctx.fillStyle="#2a9d5c"; ctx.fillRect(24,41,16,9); ctx.fillStyle="#37b86e"; ctx.fillRect(24,41,16,3);
+        ctx.fillStyle="#e53935"; ctx.fillRect(30,39,4,13);
+        ctx.fillStyle=NV; ctx.beginPath(); ctx.ellipse(28,38,4,2.6,-0.4,0,Math.PI*2); ctx.ellipse(36,38,4,2.6,0.4,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle="#e53935"; ctx.beginPath(); ctx.ellipse(28,38,2.6,1.5,-0.4,0,Math.PI*2); ctx.ellipse(36,38,2.6,1.5,0.4,0,Math.PI*2); ctx.fill();
+      }
+      // corpo vermelho com barra de pelo branco
+      ctx.fillStyle=NV; ctx.beginPath(); ctx.roundRect(15,13,34,19,7); ctx.fill();
+      ctx.fillStyle="#d62828"; ctx.beginPath(); ctx.roundRect(17,15,30,15,6); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,0.25)"; ctx.fillRect(21,16,14,2);
+      ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.roundRect(16,26,32,5,2.5); ctx.fill();
+      ctx.fillStyle="#ffd23f"; ctx.fillRect(29,26,6,5); ctx.fillStyle=NV; ctx.fillRect(31,27.5,2,2);
+      // olhos LED zangados
+      ctx.fillStyle="#ffd23f"; ctx.beginPath(); ctx.ellipse(26,21,4,3.4,0,0,Math.PI*2); ctx.ellipse(38,21,4,3.4,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#e11d1d"; ctx.beginPath(); ctx.arc(26.5,21.5,2,0,Math.PI*2); ctx.arc(37.5,21.5,2,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=NV; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(21,16.5); ctx.lineTo(29,19.5); ctx.moveTo(43,16.5); ctx.lineTo(35,19.5); ctx.stroke();
+      // gorro de Pai Natal
+      santaHat(ctx,32,15,26,false);
+    }
+    [["drone_hostil",true,0],["drone_hostil_b",true,1],["drone_hostil_v",false,0],["drone_hostil_vb",false,1]].forEach(([key,gift,fr])=>{
+      if(scene.textures.exists(key)) return;
+      const tex=scene.textures.createCanvas(key,64,52), ctx=tex.getContext();
+      drawDrone(ctx,gift,fr); tex.refresh();
     });
-
-    // --- ESTABILIZADORES EM LÂMINA ---
-    ctx.strokeStyle="#2a1010"; ctx.lineWidth=2;
-    [[-9,1],[9,1]].forEach(([dx])=>{
-      ctx.beginPath(); ctx.moveTo(bx+dx,by+8); ctx.lineTo(bx+dx*1.6,by+15); ctx.stroke();
-    });
-    ctx.strokeStyle="rgba(255,90,60,0.7)"; ctx.lineWidth=1.4; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(bx-16,by+15); ctx.lineTo(bx-8,by+15); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(bx+8,by+15); ctx.lineTo(bx+16,by+15); ctx.stroke();
-
-    // --- DUAS "PONTAS" VERMELHAS NO TOPO (em vez da antena com halo
-    // dourado do drone bom — sem qualquer ligação à marca VanBerto's) ---
-    ctx.strokeStyle="#2a1010"; ctx.lineWidth=1.8;
-    [[-5,-1],[5,-1]].forEach(([dx])=>{
-      ctx.beginPath(); ctx.moveTo(bx+dx*0.6,by-9); ctx.lineTo(bx+dx,by-16); ctx.stroke();
-    });
-    ctx.fillStyle="#ff3b1a"; ctx.shadowColor="#ff3b1a"; ctx.shadowBlur=4;
-    ctx.beginPath(); ctx.arc(bx-5,by-16,1.6,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(bx+5,by-16,1.6,0,Math.PI*2); ctx.fill();
-    ctx.shadowBlur=0;
-
-    // --- CORPO (chassis angular, mais espigado que o do drone bom) ---
-    ctx.beginPath();
-    ctx.moveTo(bx-15,by);
-    ctx.lineTo(bx-7,by-10);
-    ctx.lineTo(bx+7,by-10);
-    ctx.lineTo(bx+15,by);
-    ctx.lineTo(bx+7,by+10);
-    ctx.lineTo(bx-7,by+10);
-    ctx.closePath();
-    const bodyGr=ctx.createLinearGradient(bx,by-10,bx,by+10);
-    bodyGr.addColorStop(0,"#4a1c18"); bodyGr.addColorStop(0.5,"#2a1210"); bodyGr.addColorStop(1,"#120806");
-    ctx.fillStyle=bodyGr; ctx.fill();
-    ctx.strokeStyle="rgba(255,90,60,0.9)"; ctx.lineWidth=1.3;
-    ctx.shadowColor="#ff3b1a"; ctx.shadowBlur=3;
-    ctx.stroke();
-    ctx.shadowBlur=0;
-
-    // faixa de luz central (linha de energia vermelha)
-    const stripGr=ctx.createLinearGradient(bx-11,by,bx+11,by);
-    stripGr.addColorStop(0,"rgba(255,70,40,0)");
-    stripGr.addColorStop(0.5,"rgba(255,150,120,0.9)");
-    stripGr.addColorStop(1,"rgba(255,70,40,0)");
-    ctx.fillStyle=stripGr;
-    ctx.beginPath(); ctx.roundRect(bx-11,by-1,22,2,1); ctx.fill();
-
-    // --- OLHO ÚNICO, VERMELHO, PULSANTE (substitui núcleo + luzes de
-    // estado do drone bom) — a marca visual mais clara de "isto é hostil" ---
-    const eyeGr=ctx.createRadialGradient(bx,by,0.5,bx,by,6);
-    eyeGr.addColorStop(0,"#ffffff"); eyeGr.addColorStop(0.35,"#ff5a3c"); eyeGr.addColorStop(1,"rgba(255,30,10,0)");
-    ctx.fillStyle=eyeGr; ctx.shadowColor="#ff2a0a"; ctx.shadowBlur=8;
-    ctx.beginPath(); ctx.arc(bx,by,4,0,Math.PI*2); ctx.fill();
-    ctx.shadowBlur=0;
-    ctx.strokeStyle="rgba(60,10,5,0.9)"; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.arc(bx,by,4,0,Math.PI*2); ctx.stroke();
-
-    // --- SCANNER PENDURADO POR BAIXO (feixe vermelho em vez de cyan) ---
-    ctx.strokeStyle="#2a1010"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.moveTo(bx,by+10); ctx.lineTo(bx,by+12); ctx.stroke();
-    ctx.fillStyle="#160908";
-    ctx.beginPath(); ctx.roundRect(bx-6,by+11,12,7,3); ctx.fill();
-    ctx.strokeStyle="rgba(255,90,60,0.6)"; ctx.lineWidth=0.9;
-    ctx.beginPath(); ctx.roundRect(bx-6,by+11,12,7,3); ctx.stroke();
-    const lensIris=ctx.createRadialGradient(bx-0.6,by+14.3,0.3,bx,by+14.8,3.2);
-    lensIris.addColorStop(0,"#ffffff"); lensIris.addColorStop(0.35,"#ff6a4a"); lensIris.addColorStop(1,"#a01e0e");
-    ctx.fillStyle=lensIris; ctx.shadowColor="#ff5a3c"; ctx.shadowBlur=3;
-    ctx.beginPath(); ctx.arc(bx,by+14.8,3.2,0,Math.PI*2); ctx.fill();
-    ctx.shadowBlur=0;
-    const beam2=ctx.createLinearGradient(bx,by+17,bx,by+23);
-    beam2.addColorStop(0,"rgba(255,90,60,0.5)"); beam2.addColorStop(1,"rgba(255,90,60,0)");
-    ctx.fillStyle=beam2;
-    ctx.beginPath(); ctx.moveTo(bx-3,by+17); ctx.lineTo(bx+3,by+17); ctx.lineTo(bx+5,by+23); ctx.lineTo(bx-5,by+23); ctx.closePath(); ctx.fill();
-
-    tex.refresh();
-  }
+  })();
 
   // Coração — vermelho vivo, grande, com brilho e gradiente
   if(!scene.textures.exists("item_heart")){
