@@ -1,4 +1,4 @@
-import { buildBossArt } from "./game/boss-art.js?v=20261113natal18";
+import { buildBossArt } from "./game/boss-art.js?v=20261206natal19";
 // ===== Geração de texturas Phaser/canvas — VanBerto's =====
 // Extraído de dia-crianca.js. Ficheiro 100% autocontido: cada função só
 // depende do parâmetro `scene` (instância Phaser) e de constantes locais.
@@ -355,7 +355,7 @@ function makeVilaosTextures(scene){
   //   vilao_spike (patrol)  → Quebra-nozes soldado (patrulha)
   //   vilao_bug   (jumper)  → Presente-armadilha (salta; tem dentes dentro da caixa)
   // Cada um tem 2 imagens (…  e …_b) com os pés em posições trocadas; game/scene.js alterna-as enquanto
-  // andam (e o presente usa a _b com os pés encolhidos no ar). vilao_bug_c = presente FECHADO e «tonto»,
+  // andam (e o presente usa a _b com os pés encolhidos no ar). vilao_bug_c = presente FECHADO e «tonto» (pés recolhidos; vilao_bug_w = a acordar, com os pés a espreitar),
   // depois de pisado (game/gifts.js: apanha-se e atira-se).
   const NAVYV="#1e1b4b";
   function vShadow(ctx,cx,y,w){ ctx.fillStyle="rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(cx,y,w,5,0,0,Math.PI*2); ctx.fill(); }
@@ -432,13 +432,14 @@ function makeVilaosTextures(scene){
   });
 
   // ── Presente-armadilha (mímico): a, b = a andar/saltar; c = fechado e tonto (depois de pisado) ──────
-  function drawGift(ctx,mode){          // mode: 0 pés a, 1 pés b (também no ar), 2 fechado
+  function drawGift(ctx,mode){          // mode: 0 pés a, 1 pés b (também no ar), 2 fechado (pés recolhidos), 3 fechado a acordar (pés a espreitar)
     vShadow(ctx,32,61,21);
-    const closed=mode===2;
-    // pés
-    if(closed){ foot(ctx,22,58.5,6,3.4,"#7c3aed"); foot(ctx,42,58.5,6,3.4,"#7c3aed"); }
+    const closed=mode>=2;
+    // pés: fechado → recolhidos dentro da caixa (não se vêem); a acordar (3) → só as pontas espreitam por baixo
+    if(mode===3){ foot(ctx,20,61,6,3.2,"#7c3aed"); foot(ctx,44,61,6,3.2,"#7c3aed"); }
+    else if(mode===2){ /* pés recolhidos */ }
     else { foot(ctx,22+(mode?3:-1),mode?56:59,6.5,3.6,"#7c3aed"); foot(ctx,42+(mode?-3:1),mode?59:56,6.5,3.6,"#7c3aed"); }
-    ctx.save(); ctx.translate(0,closed?-4:-1);      // aberto: um pouco mais baixo para o laço da tampa não ser cortado
+    ctx.save(); ctx.translate(0,closed?(mode===3?1:2):-1);      // aberto: um pouco mais baixo para o laço da tampa não ser cortado
     ctx.fillStyle=NAVYV; ctx.fillRect(9,28,46,31);
     ctx.fillStyle="#2a9d5c"; ctx.fillRect(11,30,42,27);
     ctx.fillStyle="#37b86e"; ctx.fillRect(11,30,42,6);
@@ -481,6 +482,7 @@ function makeVilaosTextures(scene){
   }
   mkV("vilao_bug",(ctx,f)=>drawGift(ctx,f));
   if(!scene.textures.exists("vilao_bug_c")){ const tex=scene.textures.createCanvas("vilao_bug_c",64,64); drawGift(tex.getContext(),2); tex.refresh(); }
+  if(!scene.textures.exists("vilao_bug_w")){ const tex=scene.textures.createCanvas("vilao_bug_w",64,64); drawGift(tex.getContext(),3); tex.refresh(); }
 
 } // fim makeVilaosTextures
 

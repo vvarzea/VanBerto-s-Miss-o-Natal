@@ -10,6 +10,9 @@
 >   novas sobre burlas de Natal nas salas secretas (`fact:` em `data-levels.js`).
 > - Ícones da aplicação (instalar no ecrã, separador do navegador) com gorro de Pai Natal.
 > - Textos festivos: chegada a cada mundo, falas de entrada dos 4 bosses, «Boas Festas» no ecrã de vitória e no certificado.
+> - **natal19 — o presente pisado recolhe os pés** (`textures.js`, `game/gifts.js`): ao ser pisado, o Presente-armadilha faz um pequeno
+>   «trás!» (encolhe e volta) e fica **fechado com os pés recolhidos** dentro da caixa. Nos últimos ~1,5 s antes de acordar, os pés
+>   **espreitam por baixo e mexem** (imagem nova `vilao_bug_w`), como aviso. A mecânica de pisar/agarrar/atirar não mudou.
 > - **natal18 — presente que se pisa, agarra e atira; pés que andam; sem rena** (`game/gifts.js`, novo): o **Presente-armadilha** pode ser
 >   **pisado** (cai em cima dele → fecha a tampa e fica «tonto», sem fazer mal), **agarrado** (tecla **X** ou botão 🎁 no telemóvel) e
 >   **atirado** (**X** outra vez; com ↓ pousa-o): voa, ressalta nas paredes e derruba os maus que apanhar (+50, +100, +150… em cadeia).
@@ -163,7 +166,7 @@ e abrir <http://localhost:8000>.
 ## Versões e cache
 
 Todos os ficheiros carregados pelo `index.html` e todos os `import` internos levam **a mesma**
-string `?v=…` (atualmente `20261113natal18`). Tem de ser sempre igual em todo o lado: o mesmo módulo
+string `?v=…` (atualmente `20261206natal19`). Tem de ser sempre igual em todo o lado: o mesmo módulo
 importado com strings diferentes é carregado duas vezes, como duas instâncias separadas, e os
 browsers que já têm o jogo podem ficar com uma mistura de ficheiros velhos e novos.
 
