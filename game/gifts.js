@@ -4,9 +4,9 @@
  * O PRESENTE-ARMADILHA (vilao_bug, «jumper») pode ser PISADO, AGARRADO e ATIRADO — como as carapaças
  * das tartarugas no Super Mário:
  *
- *   1. PISAR     caíres em cima dele (a descer, com os pés na parte de cima) → fecha a tampa, fica «tonto»
+ *   1. PISAR     caíres em cima dele (a descer, com os pés na parte de cima) → fecha a tampa, RECOLHE OS PÉS e fica «tonto»
  *                (vilao_bug_c) e o VanBerto's ressalta. Fechado, NÃO faz mal. Se o deixares ~7 s, acorda
- *                (pisca nos últimos ~1,5 s).
+ *                (os pés espreitam e mexem nos últimos ~1,5 s).
  *   2. AGARRAR   perto dele, prime X (ou o botão 🎁 no telemóvel) → levas o presente à tua frente.
  *   3. ATIRAR    prime X outra vez → voa na direção para onde olhas, ressalta nas paredes e DERRUBA todos
  *                os maus que apanhar (+50, +100, +150… em cadeia). Com ↓ premido, em vez de atirar, pousa-o.
@@ -20,9 +20,9 @@
 import {
   player, malwareGroup, starPower, inBossFight, awaitingQuiz, _overlayPaused, pausedByTeacher,
   cursors, keyS, touch, score, set_score, scoreText, set__hudDirty,
-} from "./state.js?v=20261113natal18";
-import { showFloat } from "./feedback.js?v=20261113natal18";
-import { ensureAudio, beep } from "../audio.js?v=20261113natal18";
+} from "./state.js?v=20261206natal19";
+import { showFloat } from "./feedback.js?v=20261206natal19";
+import { ensureAudio, beep } from "../audio.js?v=20261206natal19";
 
 const CLOSED_MS = 7000, WARN_MS = 5500;
 const THROW_SPEED = 430, MAX_BOUNCES = 4, MAX_LIFE_MS = 5500, MAX_KILLS = 5;
@@ -48,6 +48,7 @@ export function tryStompGift(pl, m) {
   const scene = pl.scene, now = scene.time.now;
   m.setData("gift", "closed"); m.setData("closedAt", now);
   m.setTexture("vilao_bug_c"); m.setVelocity(0, 0); m.setRotation(0); m.setAlpha(1);
+  scene.tweens.add({ targets: m, scaleY: m.scaleY * 0.78, scaleX: m.scaleX * 1.12, duration: 90, yoyo: true, ease: "Quad.easeOut" });   // «trás!» — encolhe e recolhe os pés
   pl.setVelocityY(-430);                                                  // ressalto
   set_score(score + 25); scoreText.setText(`🌟 Pontos: ${score}`); set__hudDirty(true);
   showFloat(scene, m.x, m.y - 46, "🎁 Pisado! +25", "#7c3aed");
@@ -131,7 +132,11 @@ export function updateGifts(scene, delta) {
     if (g === "closed") {
       const age = now - (m.getData("closedAt") || now);
       m.setVelocityX(0);
-      if (age > WARN_MS) m.setAlpha((now / 110 | 0) % 2 ? 0.45 : 1);        // vai acordar
+      if (age > WARN_MS) {                                                    // vai acordar: os pés espreitam e mexem
+        const k = ((now / 110 | 0) % 2) ? "vilao_bug_w" : "vilao_bug_c";
+        if (m.texture.key !== k) m.setTexture(k);
+        m.setAlpha((now / 110 | 0) % 2 ? 0.6 : 1);
+      } else if (m.texture.key !== "vilao_bug_c") m.setTexture("vilao_bug_c");
       if (age > CLOSED_MS) {                                                  // acordou
         m.setData("gift", null); m.setAlpha(1); m.setTexture("vilao_bug");
         const dir = m.getData("dir") || 1, spd = m.getData("speed") || 120;

@@ -15,8 +15,8 @@
 // que o ficheiro principal fazia às variáveis internas `doorGlowGfx` e
 // `platDecorGfx`/`platDecorData` ao (re)carregar um nível.
 
-import { THEMES } from "./data-levels.js?v=20261113natal18";
-import { QUIZ_TIPS } from "./data-quiz.js?v=20261113natal18";
+import { THEMES } from "./data-levels.js?v=20261206natal19";
+import { QUIZ_TIPS } from "./data-quiz.js?v=20261206natal19";
 
 let bgGraphics, farGraphics, hillsGraphics, groundGraphics, decorGraphics;
 let platDecorGfx, sunGraphics, moonGraphics, starGraphics, doorGlowGfx;

@@ -7,19 +7,19 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { isLastLevelOfRegion, saveMapProgress } from "./map.js?v=20261113natal18";
-import { resetKeys } from "./blocks.js?v=20261113natal18";
-import { resetQuizStats, usedQuizByLevel, usedQuizByTheme } from "./quiz.js?v=20261113natal18";
-import { itemsTotal, mapProgress, score, scoreText, set_mapProgress, set_score } from "./state.js?v=20261113natal18";
-import { globalStats, saveGlobalStats } from "./stats.js?v=20261113natal18";
-import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal18";
-import { resetAchievements } from "../achievements.js?v=20261113natal18";
-import { resetAllStars, getStarRecord, starsForLevel } from "../stars.js?v=20261113natal18";
-import { ARTEFACTS, ARTEFACT_SETS, SET_REACTIONS } from "../data-progression.js?v=20261113natal18";
-import { ensureAudio, beep, SFX } from "../audio.js?v=20261113natal18";
-import { LEVELS, THEMES } from "../data-levels.js?v=20261113natal18";
-import { QUIZ_ARTICLE, HISTORY } from "../data-quiz.js?v=20261113natal18";
-import { BOSSES } from "../data-bosses.js?v=20261113natal18";
+import { isLastLevelOfRegion, saveMapProgress } from "./map.js?v=20261206natal19";
+import { resetKeys } from "./blocks.js?v=20261206natal19";
+import { resetQuizStats, usedQuizByLevel, usedQuizByTheme } from "./quiz.js?v=20261206natal19";
+import { itemsTotal, mapProgress, score, scoreText, set_mapProgress, set_score } from "./state.js?v=20261206natal19";
+import { globalStats, saveGlobalStats } from "./stats.js?v=20261206natal19";
+import { loadNamespace, saveNamespace } from "../storage.js?v=20261206natal19";
+import { resetAchievements } from "../achievements.js?v=20261206natal19";
+import { resetAllStars, getStarRecord, starsForLevel } from "../stars.js?v=20261206natal19";
+import { ARTEFACTS, ARTEFACT_SETS, SET_REACTIONS } from "../data-progression.js?v=20261206natal19";
+import { ensureAudio, beep, SFX } from "../audio.js?v=20261206natal19";
+import { LEVELS, THEMES } from "../data-levels.js?v=20261206natal19";
+import { QUIZ_ARTICLE, HISTORY } from "../data-quiz.js?v=20261206natal19";
+import { BOSSES } from "../data-bosses.js?v=20261206natal19";
 
 // Popup curto "Direito recuperado!" — mostrado ao concluir um nível
 // =====================================================

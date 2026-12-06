@@ -7,8 +7,8 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { _vbTimer, bossState, player, sceneRef, set__vbTimer } from "./state.js?v=20261113natal18";
-import { playCinematic } from "../cinematics.js?v=20261113natal18";
+import { _vbTimer, bossState, player, sceneRef, set__vbTimer } from "./state.js?v=20261206natal19";
+import { playCinematic } from "../cinematics.js?v=20261206natal19";
 
 export function vbSay(text,type="intro",duration=3400){
   if(document.body.classList.contains("hc-mode"))return;

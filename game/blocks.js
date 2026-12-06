@@ -12,15 +12,15 @@
  * escondidos nas salas secretas, sem mexer nesses sistemas.
  *************************************************/
 
-import { platforms, itemsGroup, player, powered, starPower, lives, set_lives, getMaxLives, score, set_score, scoreText, set__hudDirty, difficulty } from "./state.js?v=20261113natal18";
-import { showFloat } from "./feedback.js?v=20261113natal18";
-import { makePlatformTextureThemed } from "../textures.js?v=20261113natal18";
-import { ensureAudio, SFX, beep } from "../audio.js?v=20261113natal18";
-import { THEMES } from "../data-levels.js?v=20261113natal18";
-import { onHitMalware } from "./items.js?v=20261113natal18";
-import { updateHearts } from "./level.js?v=20261113natal18";
-import { loadNamespace, saveNamespace } from "../storage.js?v=20261113natal18";
-import { addExtraObstacles, clearHazards, getBeltX } from "./hazards.js?v=20261113natal18";
+import { platforms, itemsGroup, player, powered, starPower, lives, set_lives, getMaxLives, score, set_score, scoreText, set__hudDirty, difficulty } from "./state.js?v=20261206natal19";
+import { showFloat } from "./feedback.js?v=20261206natal19";
+import { makePlatformTextureThemed } from "../textures.js?v=20261206natal19";
+import { ensureAudio, SFX, beep } from "../audio.js?v=20261206natal19";
+import { THEMES } from "../data-levels.js?v=20261206natal19";
+import { onHitMalware } from "./items.js?v=20261206natal19";
+import { updateHearts } from "./level.js?v=20261206natal19";
+import { loadNamespace, saveNamespace } from "../storage.js?v=20261206natal19";
+import { addExtraObstacles, clearHazards, getBeltX } from "./hazards.js?v=20261206natal19";
 
 const BLOCK = 40;
 let windVx = 0;

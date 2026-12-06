@@ -7,9 +7,9 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { player, touch } from "./state.js?v=20261113natal18";
-import { ensureAudio } from "../audio.js?v=20261113natal18";
-import { giftAction } from "./gifts.js?v=20261113natal18";
+import { player, touch } from "./state.js?v=20261206natal19";
+import { ensureAudio } from "../audio.js?v=20261206natal19";
+import { giftAction } from "./gifts.js?v=20261206natal19";
 
 // ===== Touch =====
 
