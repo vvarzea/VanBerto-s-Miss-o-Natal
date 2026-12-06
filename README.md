@@ -10,6 +10,14 @@
 >   novas sobre burlas de Natal nas salas secretas (`fact:` em `data-levels.js`).
 > - Ícones da aplicação (instalar no ecrã, separador do navegador) com gorro de Pai Natal.
 > - Textos festivos: chegada a cada mundo, falas de entrada dos 4 bosses, «Boas Festas» no ecrã de vitória e no certificado.
+> - **natal20 — pisar o presente funciona a sério; proteção ao arrancar o nível** (`game/gifts.js`, `game/items.js`, `game/level.js`,
+>   `game/scene.js`): (1) o pisão só contava se o jogador já viesse a descer, mas o 1.º toque num salto dá-se muitas vezes ainda a
+>   subir → quase nunca pisava e perdia-se uma vida. Agora conta quando os **pés estão na parte de cima** do presente (60 % superiores
+>   da caixa, que encolhe/estica ao andar), mesmo a meio do salto; bater de lado no chão continua a ser dano. O pisão vem antes do
+>   teste de invulnerabilidade, por isso funciona também durante a proteção. (2) **Proteção de arranque:** quando o nível começa
+>   mesmo (cartão «Sabias que…?» fechado, física a andar) o VanBerto's fica **2,5 s a piscar e invulnerável**; e 1,5 s durante o
+>   ecrã de transição a partir do mapa (o nível antigo ainda corre nesse instante). Antes, um mau podia tirar uma vida ao jogador
+>   parado no ponto de partida em 1,7–3,7 s. Verificado nos 20 níveis em Fácil e em Difícil.
 > - **natal19 — o presente pisado recolhe os pés** (`textures.js`, `game/gifts.js`): ao ser pisado, o Presente-armadilha faz um pequeno
 >   «trás!» (encolhe e volta) e fica **fechado com os pés recolhidos** dentro da caixa. Nos últimos ~1,5 s antes de acordar, os pés
 >   **espreitam por baixo e mexem** (imagem nova `vilao_bug_w`), como aviso. A mecânica de pisar/agarrar/atirar não mudou.
@@ -166,7 +174,7 @@ e abrir <http://localhost:8000>.
 ## Versões e cache
 
 Todos os ficheiros carregados pelo `index.html` e todos os `import` internos levam **a mesma**
-string `?v=…` (atualmente `20261206natal19`). Tem de ser sempre igual em todo o lado: o mesmo módulo
+string `?v=…` (atualmente `20261206natal20`). Tem de ser sempre igual em todo o lado: o mesmo módulo
 importado com strings diferentes é carregado duas vezes, como duas instâncias separadas, e os
 browsers que já têm o jogo podem ficar com uma mistura de ficheiros velhos e novos.
 
