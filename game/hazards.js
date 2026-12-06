@@ -16,7 +16,6 @@
  *   Inimigos com comportamento novo (entram no malwareGroup, por isso herdam o
  *   dano, o knockback e o Star Power de onHitMalware(); o movimento é tratado
  *   AQUI e game/scene.js ignora-os no ciclo dos vilões de chão)
- *   · Rena voadora        — voa em onda, a baixar e a subir (agachar / esperar / saltar)
  *   · Boneco de neve      — fica parado e ATIRA bolas de neve em arco (não se aproxima)
  *
  * Que obstáculos aparecem em cada nível: tabela PLAN (um obstáculo novo por nível,
@@ -25,41 +24,41 @@
  * salas secretas os tratarem como aos outros; tudo é verificado por retângulos.
  *************************************************/
 
-import { platforms, malwareGroup, player, starPower, difficulty, inSecretRoom, inBossFight, awaitingQuiz, GRAVITY } from "./state.js?v=20261113natal15";
-import { onHitMalware } from "./items.js?v=20261113natal15";
-import { ensureAudio, beep } from "../audio.js?v=20261113natal15";
+import { platforms, malwareGroup, player, starPower, difficulty, inSecretRoom, inBossFight, awaitingQuiz, GRAVITY } from "./state.js?v=20261113natal18";
+import { onHitMalware } from "./items.js?v=20261113natal18";
+import { ensureAudio, beep } from "../audio.js?v=20261113natal18";
 
 // ───────── Plano por nível (índice 0–19) ─────────
 // ic = pingentes · ball = bolas a rolar · rink = lago gelado · belt = tapete rolante
-// ch = chaminé · lg = baixa gravidade · rena = renas · snow = bonecos atiradores
+// ch = chaminé · lg = baixa gravidade · snow = bonecos atiradores
 // duende = investe contra ti · morc = morcego de gelo (mergulha) · fant = fantasma (persegue e pára) · pinha = pinha-ouriço (anda e rola)
 const PLAN = [
   /* 0  A História do Natal       */ { ball: 1 },
-  /* 1  Luzes de Natal            */ { rena: 1 },
+  /* 1  Luzes de Natal            */ { fant: 1 },
   /* 2  A Mesa de Natal           */ { rink: 1, pinha: 1 },
   /* 3  O Natal pelo Mundo        */ { ch: 1, duende: 1 },
   /* 4  A Ciência da Neve         */ { rink: 2, ic: 1, morc: 1 },
   /* 5  Prendas Tecnológicas      */ { snow: 1 },
-  /* 6  O Natal no Espaço         */ { lg: 2, rena: 1, fant: 1 },
+  /* 6  O Natal no Espaço         */ { lg: 2, morc: 1, fant: 1 },
   /* 7  Cartões e Correio         */ { belt: 2 },
-  /* 8  Músicas de Natal          */ { ic: 1, ball: 1, rena: 1, duende: 1 },
+  /* 8  Músicas de Natal          */ { ic: 1, ball: 1, duende: 1, morc: 1 },
   /* 9  A Matemática de Natal     */ { snow: 1, ch: 1, rink: 1, pinha: 1 },
   /* 10 Tradições em Família      */ { belt: 1, ic: 2, ball: 1, morc: 1 },
-  /* 11 O Dia Mais Curto do Ano   */ { snow: 1, rena: 2, rink: 1, fant: 1 },
+  /* 11 O Dia Mais Curto do Ano   */ { rink: 1, snow: 1, morc: 2, fant: 1 },
   /* 12 Embrulhos e Reciclagem    */ { lg: 1, ch: 1, ic: 1, ball: 1, duende: 1 },
-  /* 13 Um Natal para Todos       */ { snow: 2, belt: 1, rena: 1, pinha: 1, morc: 1 },
-  /* 14 Compras de Natal          */ { belt: 3, ic: 1, rena: 1, duende: 1 },
+  /* 13 Um Natal para Todos       */ { belt: 1, snow: 2, pinha: 1, morc: 2 },
+  /* 14 Compras de Natal          */ { ic: 1, belt: 3, duende: 1, morc: 1 },
   /* 15 O Pai Natal e a Lapónia   */ { ch: 1, rink: 2, snow: 1, ball: 1, fant: 1, morc: 1 },
-  /* 16 Filmes e Histórias        */ { ic: 2, rena: 2, snow: 1, belt: 1, pinha: 1, duende: 1 },
+  /* 16 Filmes e Histórias        */ { ic: 2, belt: 1, snow: 1, duende: 1, pinha: 1, morc: 2 },
   /* 17 Enfeites de Natal         */ { rink: 1, ball: 2, snow: 1, lg: 1, ch: 1, morc: 1, fant: 1 },
-  /* 18 O Natal Tecnológico       */ { ic: 2, rena: 2, snow: 2, belt: 1, ball: 1, duende: 1, pinha: 1, morc: 1, fant: 1 },
-  /* 19 Passagem de Ano           */ { ic: 2, rena: 2, snow: 2, ball: 2, rink: 1, ch: 1, belt: 1, duende: 2, pinha: 1, morc: 1, fant: 1 },
+  /* 18 O Natal Tecnológico       */ { ic: 2, ball: 1, belt: 1, snow: 2, duende: 1, pinha: 1, morc: 3, fant: 1 },
+  /* 19 Passagem de Ano           */ { ic: 2, ball: 2, rink: 1, belt: 1, ch: 1, snow: 2, duende: 2, pinha: 1, morc: 3, fant: 1 },
 ];
 
 // ───────── Estado do módulo ─────────
 let hzTimer = null;
 let lastNow = 0;
-const icicles = [], balls = [], rinks = [], belts = [], chimneys = [], lowgs = [], flyers = [], snowmen = [], shots = [];
+const icicles = [], balls = [], rinks = [], belts = [], chimneys = [], lowgs = [], snowmen = [], shots = [];
 const duendes = [], morcegos = [], fantasmas = [], pinhas = [];
 let iceVx = 0;           // velocidade horizontal «com inércia» no gelo
 let beltVx = 0;          // empurrão do tapete rolante (px/s)
@@ -83,7 +82,7 @@ export function iceAdjustVx(pl) {
 export function clearHazards(scene) {
   if (hzTimer) { hzTimer.remove(false); hzTimer = null; }
   [chimneys, lowgs].forEach(list => list.forEach(o => { if (o.emitter) { try { o.emitter.destroy(); } catch (e) {} } }));
-  [icicles, balls, rinks, belts, chimneys, lowgs, flyers, snowmen, shots, duendes, morcegos, fantasmas, pinhas].forEach(a => { a.length = 0; });
+  [icicles, balls, rinks, belts, chimneys, lowgs, snowmen, shots, duendes, morcegos, fantasmas, pinhas].forEach(a => { a.length = 0; });
   iceVx = 0; beltVx = 0;
   if (lowgActive && player && player.body) { try { player.body.setGravityY(0); } catch (e) {} }
   lowgActive = false;
@@ -135,32 +134,11 @@ function makeTextures(scene) {
     c.fillStyle = "#cfe9f7"; c.fillRect(4, 12, 48, 4);
     c.fillStyle = "#2b2b2b"; c.fillRect(14, 16, 28, 5);
   });
-  mk(scene, "hz_rena", 60, 44, c => {
+  const drawDuende = (c, f) => {                  // duende travesso (olha para a direita); f = pernas a andar
     c.lineCap = "round";
-    // antlers
-    c.strokeStyle = NAVY; c.lineWidth = 5.5;
-    [[44, 10, 40, 1], [42, 5, 36, 5], [49, 10, 52, 2], [50, 5, 55, 5]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
-    c.strokeStyle = "#8a5a2b"; c.lineWidth = 2.6;
-    [[44, 10, 40, 1], [42, 5, 36, 5], [49, 10, 52, 2], [50, 5, 55, 5]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
-    // legs (tucked in flight)
-    c.strokeStyle = NAVY; c.lineWidth = 6.5;
-    [[17, 31, 9, 40], [24, 33, 20, 43], [35, 33, 42, 41]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
-    c.strokeStyle = "#a9632d"; c.lineWidth = 3.4;
-    [[17, 31, 9, 40], [24, 33, 20, 43], [35, 33, 42, 41]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
-    // body, tail, neck/head
-    c.fillStyle = NAVY; c.beginPath(); c.ellipse(28, 26, 19, 11.5, 0, 0, 7); c.fill();
-    c.fillStyle = "#a9632d"; c.beginPath(); c.ellipse(28, 26, 17, 9.5, 0, 0, 7); c.fill();
-    c.fillStyle = "#e0b27a"; c.beginPath(); c.ellipse(28, 30, 12, 4.5, 0, 0, 7); c.fill();
-    disc(c, 10, 22, 4, "#ffffff", NAVY);
-    disc(c, 46, 17, 8.5, "#a9632d", NAVY);
-    disc(c, 54, 19, 4, "#ff3b30", NAVY);
-    disc(c, 48, 14, 2.4, "#ffffff"); disc(c, 48.6, 14, 1.2, NAVY);
-    disc(c, 39, 25, 3.4, "#ffd23f", NAVY);       // guizo
-  });
-  mk(scene, "hz_duende", 46, 58, c => {            // duende travesso (olha para a direita)
-    c.lineCap = "round";
-    c.fillStyle = NAVY; c.fillRect(12, 40, 8, 16); c.fillRect(24, 40, 8, 16);
-    c.fillStyle = "#5b3a1e"; c.fillRect(13, 46, 6, 9); c.fillRect(25, 46, 6, 9);
+    const lh = f ? 11 : 16, rh = f ? 16 : 11;      // uma perna sobe enquanto a outra desce
+    c.fillStyle = NAVY; c.fillRect(12, 40, 8, lh); c.fillRect(24, 40, 8, rh);
+    c.fillStyle = "#5b3a1e"; c.fillRect(13, 40 + lh - 9, 6, 9); c.fillRect(25, 40 + rh - 9, 6, 9);
     c.fillStyle = NAVY; c.fillRect(8, 22, 28, 24);
     c.fillStyle = "#2e9e4f"; c.fillRect(10, 24, 24, 20);
     c.fillStyle = "#c0392b"; c.fillRect(10, 36, 24, 4); c.fillStyle = "#ffd23f"; c.fillRect(20, 35, 5, 6);
@@ -173,7 +151,9 @@ function makeTextures(scene) {
     c.strokeStyle = NAVY; c.lineWidth = 2.2; c.beginPath(); c.moveTo(15, 10); c.lineTo(20, 13); c.moveTo(30, 10); c.lineTo(25, 13); c.stroke();
     c.fillStyle = NAVY; c.beginPath(); c.arc(19, 15, 1.6, 0, 7); c.arc(27, 15, 1.6, 0, 7); c.fill();
     c.strokeStyle = NAVY; c.beginPath(); c.moveTo(18, 21); c.lineTo(22, 19); c.lineTo(27, 21); c.stroke();
-  });
+  };
+  mk(scene, "hz_duende", 46, 58, c => drawDuende(c, 0));
+  mk(scene, "hz_duende_b", 46, 58, c => drawDuende(c, 1));
   mk(scene, "hz_morcego", 58, 36, c => {          // morcego de gelo
     c.fillStyle = NAVY;
     c.beginPath(); c.moveTo(29, 14); c.lineTo(2, 4); c.lineTo(10, 18); c.lineTo(5, 30); c.lineTo(20, 22); c.closePath(); c.fill();
@@ -195,14 +175,28 @@ function makeTextures(scene) {
     c.beginPath(); c.ellipse(23, 33, 3.4, 4.6, 0, 0, 7); c.fill();
     c.fillStyle = "#e53935"; c.fillRect(8, 36, 30, 4);
   });
-  mk(scene, "hz_pinha", 46, 44, c => {            // pinha-ouriço
-    c.fillStyle = NAVY; c.beginPath(); c.ellipse(23, 24, 20, 17, 0, 0, 7); c.fill();
-    for (let i = 0; i < 9; i++) { const a = Math.PI + (i / 8) * Math.PI; c.beginPath(); c.moveTo(23 + Math.cos(a) * 17, 24 + Math.sin(a) * 14); c.lineTo(23 + Math.cos(a) * 25, 24 + Math.sin(a) * 22); c.lineTo(23 + Math.cos(a + 0.28) * 17, 24 + Math.sin(a + 0.28) * 14); c.fill(); }
-    c.fillStyle = "#8a5a2b"; c.beginPath(); c.ellipse(23, 24, 18, 15, 0, 0, 7); c.fill();
+  const drawPinha = (c, f) => {                   // pinha-ouriço; f: 0/1 = a andar (pés), 2 = enrolada a rolar (sem pés)
+    if (f < 2) {                                    // pés pequeninos que se alternam
+      const foot = (x, y) => { c.fillStyle = NAVY; c.beginPath(); c.ellipse(x, y, 6.5, 4.4, 0, 0, 7); c.fill(); c.fillStyle = "#5b3a1e"; c.beginPath(); c.ellipse(x, y, 4.8, 3, 0, 0, 7); c.fill(); };
+      foot(14 + (f ? 3 : -1), f ? 42 : 45); foot(32 + (f ? -3 : 1), f ? 45 : 42);
+    }
+    c.fillStyle = NAVY; c.beginPath(); c.ellipse(23, 23, 20, 17, 0, 0, 7); c.fill();
+    for (let i = 0; i < 9; i++) { const a = Math.PI + (i / 8) * Math.PI; c.beginPath(); c.moveTo(23 + Math.cos(a) * 17, 23 + Math.sin(a) * 14); c.lineTo(23 + Math.cos(a) * 25, 23 + Math.sin(a) * 22); c.lineTo(23 + Math.cos(a + 0.28) * 17, 23 + Math.sin(a + 0.28) * 14); c.fill(); }
+    c.fillStyle = "#8a5a2b"; c.beginPath(); c.ellipse(23, 23, 18, 15, 0, 0, 7); c.fill();
     c.strokeStyle = "#5b3a1e"; c.lineWidth = 2;
-    for (let y = 14; y < 38; y += 7) for (let x = 8 + ((y / 7) % 2) * 5; x < 40; x += 10) { c.beginPath(); c.arc(x, y, 5, 0.2, Math.PI - 0.2); c.stroke(); }
-    disc(c, 15, 28, 4.2, "#ffffff", NAVY); disc(c, 29, 28, 4.2, "#ffffff", NAVY); disc(c, 16, 29, 1.8, NAVY); disc(c, 30, 29, 1.8, NAVY);
-    c.strokeStyle = NAVY; c.lineWidth = 2.2; c.beginPath(); c.moveTo(10, 22); c.lineTo(18, 25); c.moveTo(34, 22); c.lineTo(26, 25); c.stroke();
+    for (let y = 13; y < 37; y += 7) for (let x = 8 + ((y / 7) % 2) * 5; x < 40; x += 10) { c.beginPath(); c.arc(x, y, 5, 0.2, Math.PI - 0.2); c.stroke(); }
+    disc(c, 15, 27, 4.2, "#ffffff", NAVY); disc(c, 29, 27, 4.2, "#ffffff", NAVY); disc(c, 16, 28, 1.8, NAVY); disc(c, 30, 28, 1.8, NAVY);
+    c.strokeStyle = NAVY; c.lineWidth = 2.2; c.beginPath(); c.moveTo(10, 21); c.lineTo(18, 24); c.moveTo(34, 21); c.lineTo(26, 24); c.stroke();
+  };
+  mk(scene, "hz_pinha", 46, 48, c => drawPinha(c, 0));
+  mk(scene, "hz_pinha_b", 46, 48, c => drawPinha(c, 1));
+  mk(scene, "hz_pinha_r", 46, 48, c => drawPinha(c, 2));
+  mk(scene, "hz_gift", 24, 24, c => {            // prenda-bomba largada pelo drone
+    c.fillStyle = NAVY; c.fillRect(1, 5, 22, 18);
+    c.fillStyle = "#2a9d5c"; c.fillRect(3, 7, 18, 14); c.fillStyle = "#37b86e"; c.fillRect(3, 7, 18, 4);
+    c.fillStyle = "#e53935"; c.fillRect(10, 5, 4, 18);
+    c.fillStyle = NAVY; c.beginPath(); c.ellipse(8, 4, 5, 3.2, -0.4, 0, 7); c.ellipse(16, 4, 5, 3.2, 0.4, 0, 7); c.fill();
+    c.fillStyle = "#e53935"; c.beginPath(); c.ellipse(8, 4, 3.2, 1.8, -0.4, 0, 7); c.ellipse(16, 4, 3.2, 1.8, 0.4, 0, 7); c.fill();
   });
   mk(scene, "hz_boneco", 50, 62, c => {
     c.lineCap = "round";
@@ -283,13 +277,14 @@ export function addExtraObstacles(scene, ctx) {
   makeTextures(scene);
   if (!scene.textures.exists("spark_item")) { /* partículas opcionais: sem a textura, os efeitos simplesmente não aparecem */ }
 
-  // Dificuldade: +1 em pingentes/bolas/bonecos a partir de certos níveis (as renas ficam como estão: os drones já enchem o céu)
+  // Dificuldade: +1 em pingentes/bolas/bonecos a partir de certos níveis (os voadores ficam como estão: os drones de entregas já enchem o céu)
   const bonus = diffPick(0, idx >= 5 ? 1 : 0, idx >= 3 ? 1 : 0);
   const count = (k, extra) => Math.min(3, (plan[k] || 0) + ((plan[k] && extra) ? bonus : 0));
   const nIc = count("ic", true), nBall = count("ball", true), nSnow = count("snow", true);
   const nDuende = plan.duende || 0, nMorc = plan.morc || 0, nFant = plan.fant || 0, nPinha = plan.pinha || 0;
-  const nRink = plan.rink || 0, nBelt = plan.belt || 0, nCh = plan.ch || 0, nLg = plan.lg || 0, nRena = plan.rena || 0;
-  if (!(nIc + nBall + nSnow + nRink + nBelt + nCh + nLg + nRena + nDuende + nMorc + nFant + nPinha)) return rewards;
+  const nRink = plan.rink || 0, nBelt = plan.belt || 0, nCh = plan.ch || 0, nLg = plan.lg || 0;
+  const droneNivel = difficulty === "dificil" || difficulty === "extremo";   // drones de entregas precisam do ciclo
+  if (!droneNivel && !(nIc + nBall + nSnow + nRink + nBelt + nCh + nLg + nDuende + nMorc + nFant + nPinha)) return rewards;
 
   const rnd = (() => { let a = idx * 7919 + 4421; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
   const order = cands.slice();                      // outra ordem, para não coincidir com os outros obstáculos
@@ -423,29 +418,7 @@ export function addExtraObstacles(scene, ctx) {
     return true;
   });
 
-  // Se não coube um boneco de neve (níveis muito apertados), entra uma rena no lugar: nenhum nível fica sem a novidade planeada
-  const nRenaEff = Math.min(3, nRena + Math.max(0, nSnow - snowmen.length));
-
-  // 8) Renas voadoras — onda horizontal; umas voam alto, outras mergulham até ao chão
-  const flySpots = [];
-  take(nRena, [0, 1], (cx, pass) => {
-    if (cx < L.spawn.x + 620 || cx > L.doorX - 420) return false;
-    if (flySpots.some(f => Math.abs(f - cx) < (pass ? 300 : 420))) return false;
-    if (hitsSpecial(cx - 190, cx + 190, 250, 470)) return false;
-    const low = flySpots.length % 2 === 0;
-    const baseY = low ? 380 : 250, amp = low ? 62 : 38;      // a baixa mergulha até apanhar quem está de pé (agachado passa por baixo)
-    const hasImg = scene.textures.exists("rena_img");
-    const m = malwareGroup.create(cx, baseY, hasImg ? "rena_img" : "hz_rena");
-    m.setDepth(2); m.body.setAllowGravity(false);
-    if (hasImg) { m.setDisplaySize(56, 90); m.body.setSize(112, 150, true); }   // textura 179×288 → ~35×47 px de caixa de colisão (só o corpo e a cabeça)
-    else m.body.setSize(46, 30, true);
-    m.setData("pattern", "rena"); m.setData("originX", cx); m.setData("originY", baseY);
-    const spd = diffPick(95, 118, 145);
-    m.setVelocityX(spd);
-    flyers.push({ spr: m, baseY, amp, minL: cx - 190, minR: cx + 190, spd, dir: 1, phase: rnd() * 6.28, rate: low ? 0.0027 : 0.0021 });
-    flySpots.push(cx);
-    return true;
-  });
+  const flySpots = [];                         // posições dos voadores (morcegos e fantasmas), para não ficarem juntos
 
   // 9) Inimigos de comportamento próprio (entram no malwareGroup: dano, knockback e Star Power vêm de onHitMalware)
   const mkEnemy = (x, y, key, kind, w, h, gravity) => {
@@ -468,8 +441,8 @@ export function addExtraObstacles(scene, ctx) {
   });
   const okD = walkers(nDuende, "duende", "hz_duende", 46, 58, d => duendes.push(Object.assign(d, { state: "patrol", t: 0, next: scene.time.now + 1200, spd: diffPick(70, 85, 100) })));
   const okP = walkers(nPinha, "pinha", "hz_pinha", 46, 44, d => pinhas.push(Object.assign(d, { state: "walk", t: scene.time.now + 1500 + rnd() * 1500, spd: diffPick(70, 85, 100), roll: diffPick(200, 240, 285) })));
-  // Níveis só com plataformas pequenas: o duende que não coube vira morcego, e a pinha vira fantasma (o nível não fica sem a novidade)
-  const nMorcEff = Math.min(3, nMorc + (nDuende - okD)), nFantEff = Math.min(3, nFant + (nPinha - okP));
+  // Níveis só com plataformas pequenas: o duende ou o boneco que não couberam viram morcego, e a pinha vira fantasma (o nível não fica sem a novidade)
+  const nMorcEff = Math.min(3, nMorc + (nDuende - okD) + Math.max(0, nSnow - snowmen.length)), nFantEff = Math.min(3, nFant + (nPinha - okP));
   take(nMorcEff, P3, (cx, pass) => {
     if (cx < L.spawn.x + 600 || cx > L.doorX - 350) return false;
     if (flySpots.some(f => Math.abs(f - cx) < by(pass, 380, 300, 220)) || mine.some(f => Math.abs(f - cx) < 90)) return false;
@@ -488,13 +461,13 @@ export function addExtraObstacles(scene, ctx) {
 
   // Só sob automação (como os outros ganchos de teste): quantos obstáculos pedidos vs. colocados em cada nível
   if (navigator.webdriver) {
-    window.__hz = { icicles, balls, rinks, belts, chimneys, lowgs, flyers, snowmen, shots, duendes, morcegos, fantasmas, pinhas };
+    window.__hz = { icicles, balls, rinks, belts, chimneys, lowgs, snowmen, shots, duendes, morcegos, fantasmas, pinhas };
     (window.__hzReport = window.__hzReport || {})[idx] = {
-      want: { duende: nDuende, morc: nMorc, fant: nFant, pinha: nPinha, ic: nIc, ball: nBall, snow: nSnow, rink: nRink, belt: nBelt, ch: nCh, lg: nLg, rena: nRena },
-      got: { duende: duendes.length, morc: morcegos.length, fant: fantasmas.length, pinha: pinhas.length, ic: icicles.length, ball: balls.length, snow: snowmen.length, rink: rinks.length, belt: belts.length, ch: chimneys.length, lg: lowgs.length, rena: flyers.length }
+      want: { duende: nDuende, morc: nMorc, fant: nFant, pinha: nPinha, ic: nIc, ball: nBall, snow: nSnow, rink: nRink, belt: nBelt, ch: nCh, lg: nLg },
+      got: { duende: duendes.length, morc: morcegos.length, fant: fantasmas.length, pinha: pinhas.length, ic: icicles.length, ball: balls.length, snow: snowmen.length, rink: rinks.length, belt: belts.length, ch: chimneys.length, lg: lowgs.length }
     };
   }
-  if (icicles.length + balls.length + rinks.length + belts.length + chimneys.length + lowgs.length + flyers.length + snowmen.length + duendes.length + morcegos.length + fantasmas.length + pinhas.length) {
+  if (droneNivel || icicles.length + balls.length + rinks.length + belts.length + chimneys.length + lowgs.length + snowmen.length + duendes.length + morcegos.length + fantasmas.length + pinhas.length) {
     lastNow = scene.time.now;
     hzTimer = scene.time.addEvent({ delay: 40, loop: true, callback: () => tick(scene) });
   }
@@ -590,18 +563,6 @@ function tick(scene) {
     if (!starPower && ov(pb, b.spr.x, b.y, 18, 18)) onHitMalware(player, b.spr);
   });
 
-  // — renas
-  flyers.forEach(f => {
-    const m = f.spr;
-    if (!m.active || !m.body || !m.visible) return;
-    if (m.x <= f.minL || m.body.blocked.left) { f.dir = 1; }
-    else if (m.x >= f.minR || m.body.blocked.right) { f.dir = -1; }
-    m.setVelocityX(f.spd * f.dir);
-    m.setFlipX(f.dir < 0);
-    m.y = f.baseY + Math.sin(f.phase + now * f.rate) * f.amp;
-    m.setAngle(Math.cos(f.phase + now * f.rate) * 7 * f.dir);
-  });
-
   // — duendes: patrulham; ao verem-te à frente avisam (saltinho) e INVESTEM a grande velocidade
   duendes.forEach(d => {
     const m = d.spr;
@@ -626,6 +587,9 @@ function tick(scene) {
       if (now - d.t > 1700) { d.state = "patrol"; d.next = now + 900; }
     }
     m.setFlipX(d.dir < 0);
+    // pés: andam a ritmo de passeio; na investida, a correr (mais depressa)
+    const _df = (now / (d.state === "dash" ? 70 : d.state === "patrol" ? 150 : 1e9) | 0) & 1;
+    const _dk = _df ? "hz_duende_b" : "hz_duende"; if (m.texture.key !== _dk) m.setTexture(_dk);
   });
 
   // — pinhas-ouriço: andam devagar e, de vez em quando, enrolam-se e rolam a grande velocidade
@@ -640,6 +604,8 @@ function tick(scene) {
       m.setVelocityX(p.dir * p.roll); m.angle += p.dir * dt * 720;
       if (now > p.t) { p.state = "walk"; p.t = now + 2200 + Math.random() * 1200; m.setVelocityX(0); }
     }
+    const _pk = p.state === "roll" ? "hz_pinha_r" : ((now / 150 | 0) & 1 ? "hz_pinha_b" : "hz_pinha");
+    if (m.texture.key !== _pk) m.setTexture(_pk);
   });
 
   // — morcegos de gelo: pendurados no ar; quando passas por baixo, mergulham na tua direção e voltam ao poiso
@@ -681,6 +647,25 @@ function tick(scene) {
     if (m.y < 90) m.y = 90;
   });
 
+  // — drones de entregas (Difícil/Extremo): quando passas por baixo, avisam («!») e largam uma prenda-bomba
+  if (difficulty !== "facil") malwareGroup.getChildren().forEach(m => {
+    if (!m.active || !m.visible || m.getData("pattern") !== "drone_hostil" || m.getData("isMiniHazard")) return;
+    if (m.getData("hasGift") === false) { if (now > (m.getData("regift") || 0)) m.setData("hasGift", true); return; }
+    if (now < (m.getData("nextDrop") || 0) || shots.length >= 4) return;
+    if (Math.abs(player.x - m.x) < 190 && player.y > m.y + 70) {
+      m.setData("nextDrop", now + 999999); showAlert(scene, m);
+      scene.time.delayedCall(380, () => {
+        if (!m.active) return;
+        const t = scene.time.now;
+        if (!m.visible || inSecretRoom || inBossFight) { m.setData("nextDrop", t + 1000); return; }
+        m.setData("hasGift", false); m.setData("regift", t + 2200); m.setData("nextDrop", t + diffPick(0, 3600, 2800));
+        const spr = sprite(scene, m.x, m.y + 26, "hz_gift", 4);
+        shots.push({ spr, vx: m.body.velocity.x * 0.4, vy: 0, born: t, gift: true });
+        ensureAudio(); beep({ freq: 520, dur: 0.09, type: "triangle", vol: 0.045, slideTo: 300 });
+      });
+    }
+  });
+
   // — bonecos de neve atiradores
   const cd = diffPick(3000, 2400, 1900), airT = diffPick(1.0, 0.9, 0.8);
   snowmen.forEach(s => {
@@ -709,8 +694,8 @@ function tick(scene) {
     if (!sp.active) { shots.splice(i, 1); continue; }
     if (!sp.visible) continue;
     sh.vy += 900 * dt; sp.x += sh.vx * dt; sp.y += sh.vy * dt; sp.angle += sh.vx * dt * 2;
-    let dead = now - sh.born > 3500 || sp.y > 520;
-    if (!dead && !starPower && ov(pb, sp.x, sp.y, 11, 11)) { onHitMalware(player, sp); dead = true; }
-    if (dead) { puff(scene, sp.x, Math.min(sp.y, 500), [0xffffff, 0xdff4ff], 5); sp.destroy(); shots.splice(i, 1); }
+    let dead = now - sh.born > 3500 || sp.y > (sh.gift ? 492 : 520);
+    if (!dead && !starPower && ov(pb, sp.x, sp.y, 12, 12)) { onHitMalware(player, sp); dead = true; }
+    if (dead) { puff(scene, sp.x, Math.min(sp.y, 500), sh.gift ? [0xe53935, 0x2a9d5c, 0xffd23f, 0xffffff] : [0xffffff, 0xdff4ff], sh.gift ? 10 : 5); sp.destroy(); shots.splice(i, 1); }
   }
 }

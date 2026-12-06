@@ -7,8 +7,9 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { player, touch } from "./state.js?v=20261113natal15";
-import { ensureAudio } from "../audio.js?v=20261113natal15";
+import { player, touch } from "./state.js?v=20261113natal18";
+import { ensureAudio } from "../audio.js?v=20261113natal18";
+import { giftAction } from "./gifts.js?v=20261113natal18";
 
 // ===== Touch =====
 
@@ -39,6 +40,8 @@ export function createTouchInput(scene){
     };
     press(btnL,"left",true); press(btnR,"right",true);
     if(btnC) press(btnC,"crouch",true);
+    const btnG=document.getElementById("btnGrab");
+    if(btnG){ const grab=(e)=>{e.preventDefault();ensureAudio();btnG.classList.add("pressed");giftAction();setTimeout(()=>btnG.classList.remove("pressed"),140);}; btnG.addEventListener("touchstart",grab,{passive:false}); btnG.addEventListener("mousedown",grab); }
     const jumpStart=(e)=>{e.preventDefault();ensureAudio();touch.jump=true;btnJ.classList.add("pressed");activeBtns.add(btnJ.id);updateActive();};
     const jumpEnd=(e)=>{e.preventDefault();touch.jump=false;btnJ.classList.remove("pressed");activeBtns.delete(btnJ.id);updateActive()};
     btnJ.addEventListener("touchstart",jumpStart,{passive:false});btnJ.addEventListener("touchend",jumpEnd,{passive:false});btnJ.addEventListener("touchcancel",jumpEnd,{passive:false});
