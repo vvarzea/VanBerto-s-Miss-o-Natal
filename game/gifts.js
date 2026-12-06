@@ -4,7 +4,7 @@
  * O PRESENTE-ARMADILHA (vilao_bug, «jumper») pode ser PISADO, AGARRADO e ATIRADO — como as carapaças
  * das tartarugas no Super Mário:
  *
- *   1. PISAR     caíres em cima dele (a descer, com os pés na parte de cima) → fecha a tampa, RECOLHE OS PÉS e fica «tonto»
+ *   1. PISAR     caíres em cima dele (com os pés na parte de cima do presente, mesmo a meio do salto) → fecha a tampa, RECOLHE OS PÉS e fica «tonto»
  *                (vilao_bug_c) e o VanBerto's ressalta. Fechado, NÃO faz mal. Se o deixares ~7 s, acorda
  *                (os pés espreitam e mexem nos últimos ~1,5 s).
  *   2. AGARRAR   perto dele, prime X (ou o botão 🎁 no telemóvel) → levas o presente à tua frente.
@@ -20,9 +20,9 @@
 import {
   player, malwareGroup, starPower, inBossFight, awaitingQuiz, _overlayPaused, pausedByTeacher,
   cursors, keyS, touch, score, set_score, scoreText, set__hudDirty,
-} from "./state.js?v=20261206natal19";
-import { showFloat } from "./feedback.js?v=20261206natal19";
-import { ensureAudio, beep } from "../audio.js?v=20261206natal19";
+} from "./state.js?v=20261206natal20";
+import { showFloat } from "./feedback.js?v=20261206natal20";
+import { ensureAudio, beep } from "../audio.js?v=20261206natal20";
 
 const CLOSED_MS = 7000, WARN_MS = 5500;
 const THROW_SPEED = 430, MAX_BOUNCES = 4, MAX_LIFE_MS = 5500, MAX_KILLS = 5;
@@ -40,16 +40,21 @@ export function tryStompGift(pl, m) {
   if (m.getData("pattern") !== "jumper" || !m.texture || !String(m.texture.key).startsWith("vilao_bug")) return false;
   if (inBossFight || starPower || m.getData("isBoss")) return false;
   const pb = pl.body, mb = m.body;
-  if (!pb || !mb || pb.velocity.y < 40) return false;                                  // só se vier a cair…
-  // …e de cima: os pés estão na parte de cima do presente, OU no passo anterior ainda estavam por cima dele
-  // (com poucos fps o jogador já pode ter entrado fundo quando o Phaser deteta a sobreposição)
+  if (!pb || !mb) return false;
+  // Pisão «à Mário», mas generoso: basta os PÉS estarem na parte de cima do presente (60 % superiores da caixa),
+  // venha o jogador a descer, no ápice do salto ou até a subir a roçar o topo. (Antes exigia já vir a descer — e o
+  // primeiro toque num salto costuma dar-se ainda a subir, por isso quase nunca contava e custava uma vida.)
+  // A caixa do presente encolhe/estica ao andar, por isso medimos pela altura atual da caixa.
+  // Quem anda no chão e bate de lado tem os pés em baixo (pb.bottom ≈ mb.bottom) → continua a ser dano.
   const prevBottom = (pb.prev ? pb.prev.y : pb.y) + pb.height;
-  if (!(pb.bottom <= mb.top + 28 || prevBottom <= mb.top + 14)) return false;
+  const feetOnTop = pb.bottom <= mb.top + mb.height * 0.6;
+  const wasAbove = prevBottom <= mb.top + 14;                             // com poucos fps já pode ter entrado fundo
+  if (!(feetOnTop || (wasAbove && pb.velocity.y > -50))) return false;
   const scene = pl.scene, now = scene.time.now;
   m.setData("gift", "closed"); m.setData("closedAt", now);
   m.setTexture("vilao_bug_c"); m.setVelocity(0, 0); m.setRotation(0); m.setAlpha(1);
   scene.tweens.add({ targets: m, scaleY: m.scaleY * 0.78, scaleX: m.scaleX * 1.12, duration: 90, yoyo: true, ease: "Quad.easeOut" });   // «trás!» — encolhe e recolhe os pés
-  pl.setVelocityY(-430);                                                  // ressalto
+  pl.setVelocityY(Math.min(pb.velocity.y, -430));                        // ressalto (mantém, se já subia mais depressa)
   set_score(score + 25); scoreText.setText(`🌟 Pontos: ${score}`); set__hudDirty(true);
   showFloat(scene, m.x, m.y - 46, "🎁 Pisado! +25", "#7c3aed");
   if (hintsLeft > 0) { hintsLeft--; scene.time.delayedCall(450, () => showFloat(scene, m.x, m.y - 74, "Prime X para agarrar", "#1e1b4b")); }

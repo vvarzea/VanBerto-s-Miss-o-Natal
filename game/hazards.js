@@ -24,9 +24,9 @@
  * salas secretas os tratarem como aos outros; tudo é verificado por retângulos.
  *************************************************/
 
-import { platforms, malwareGroup, player, starPower, difficulty, inSecretRoom, inBossFight, awaitingQuiz, GRAVITY } from "./state.js?v=20261206natal19";
-import { onHitMalware } from "./items.js?v=20261206natal19";
-import { ensureAudio, beep } from "../audio.js?v=20261206natal19";
+import { platforms, malwareGroup, player, starPower, difficulty, inSecretRoom, inBossFight, awaitingQuiz, GRAVITY } from "./state.js?v=20261206natal20";
+import { onHitMalware } from "./items.js?v=20261206natal20";
+import { ensureAudio, beep } from "../audio.js?v=20261206natal20";
 
 // ───────── Plano por nível (índice 0–19) ─────────
 // ic = pingentes · ball = bolas a rolar · rink = lago gelado · belt = tapete rolante
