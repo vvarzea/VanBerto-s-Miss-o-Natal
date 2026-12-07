@@ -7,17 +7,17 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { collectedBossRights, saveBossRights } from "./artefacts.js?v=20261206natal20";
-import { clearMiniViruses, clearPopupHazard, clearToxicZones, stopPhishingDecoy } from "./boss-attacks.js?v=20261206natal20";
-import { destroyBossHpBar, showBossBanner } from "./boss-core.js?v=20261206natal20";
-import { bossDialogueAnchor, playBossDialogue, vbDialogueAnchor } from "./dialogue.js?v=20261206natal20";
-import { clearExtremoAllies } from "./level.js?v=20261206natal20";
-import { pickQuizForLevel, showQuiz } from "./quiz.js?v=20261206natal20";
-import { bossLockIcon, bossOverlay, bossRageIcon, bossState, bossVignette, currentLevel, hudText, itemCountText, player, sceneRef, set__doorAnimRunning, set_awaitingQuiz, set_bossLockIcon, set_bossOverlay, set_bossRageIcon, set_bossState, set_bossVignette, set_inBossFight, tipText } from "./state.js?v=20261206natal20";
-import { playVanBertoDance } from "./vanberto.js?v=20261206natal20";
-import { ensureAudio, SFX, beep } from "../audio.js?v=20261206natal20";
-import { showAchievementToast } from "../achievements.js?v=20261206natal20";
-import { BOSS_VICTORY_VB } from "../data-story.js?v=20261206natal20";
+import { collectedBossRights, saveBossRights } from "./artefacts.js?v=20261207natal21";
+import { clearMiniViruses, clearPopupHazard, clearToxicZones, stopPhishingDecoy } from "./boss-attacks.js?v=20261207natal21";
+import { destroyBossHpBar, showBossBanner } from "./boss-core.js?v=20261207natal21";
+import { bossDialogueAnchor, playBossDialogue, vbDialogueAnchor } from "./dialogue.js?v=20261207natal21";
+import { clearExtremoAllies } from "./level.js?v=20261207natal21";
+import { pickQuizForLevel, showQuiz } from "./quiz.js?v=20261207natal21";
+import { bossLockIcon, bossOverlay, bossRageIcon, bossState, bossVignette, currentLevel, hudText, itemCountText, player, sceneRef, set__doorAnimRunning, set_awaitingQuiz, set_bossLockIcon, set_bossOverlay, set_bossRageIcon, set_bossState, set_bossVignette, set_inBossFight, tipText } from "./state.js?v=20261207natal21";
+import { playVanBertoDance } from "./vanberto.js?v=20261207natal21";
+import { ensureAudio, SFX, beep } from "../audio.js?v=20261207natal21";
+import { showAchievementToast } from "../achievements.js?v=20261207natal21";
+import { BOSS_VICTORY_VB } from "../data-story.js?v=20261207natal21";
 
 // ===== Flourish de vitória próprio de cada boss — Fase "Batalhas Épicas" =====
 // Substitui/complementa o confetti genérico por algo ligado ao tema do boss

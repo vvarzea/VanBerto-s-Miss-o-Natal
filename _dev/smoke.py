@@ -57,6 +57,23 @@ def to_level1(pg, diff="#btnDiffFacil", name="Teste"):
 def start_level(pg):
     pg.click(".level-node:not(.level-node--locked) >> nth=0")
 
+def wait_playable(pg, timeout_s=40):
+    """Espera até o nível estar mesmo jogável (cartões fechados, jogo descongelado, física a andar).
+    Desde natal21 o nível antigo fica CONGELADO durante o cartão de título/transição (antes corria por baixo — era o bug
+    «morro sem controlo ao mudar de nível»), por isso os testes têm de esperar pelo fim do cartão «Sabias que…?»."""
+    stamp = STAMP
+    for _ in range(int(timeout_s * 2)):
+        ok = pg.evaluate("""async (stamp)=>{ try{ const S=await import('/game/state.js?v='+stamp);
+            const vis=[...document.querySelectorAll('.overlay:not(.hidden)')].length>0;
+            return !!S.player && !S.awaitingQuiz && !S.awaitingStory && !vis && !S.player.scene.physics.world.isPaused; }catch(e){ return false; } }""", stamp)
+        if ok: return True
+        btn = pg.query_selector(".overlay:not(.hidden) .btn.primary")
+        if btn:
+            try: btn.click(timeout=500)
+            except Exception: pass
+        pg.wait_for_timeout(500)
+    return False
+
 def dismiss_cards(pg, rounds=6, wait=1100):
     for _ in range(rounds):
         pg.wait_for_timeout(wait)
@@ -158,6 +175,7 @@ with sync_playwright() as p:
 
     def complete_level(pg):
         """Apanha os itens, vai ao portal, responde certo ao quiz e carrega em Continuar (volta ao mapa)."""
+        wait_playable(pg)
         teleport_to_door(pg)
         for _ in range(16):
             if pg.query_selector("#quizOverlay:not(.hidden)"): break

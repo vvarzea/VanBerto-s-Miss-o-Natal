@@ -7,23 +7,23 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { vbSay } from "./dialogue.js?v=20261206natal20";
-import { startOverlay } from "./dom.js?v=20261206natal20";
-import { playLevelTransition } from "./door.js?v=20261206natal20";
-import { loadLevel } from "./level.js?v=20261206natal20";
-import { openOverlay, saveGame } from "./overlays.js?v=20261206natal20";
-import { showHistory } from "./quiz.js?v=20261206natal20";
-import { initPhaser } from "./scene.js?v=20261206natal20";
-import { currentLevel, getStartLives, mapProgress, pausedByTeacher, playerName, playerNameHUD, powerHaloGfx, sceneRef, score, set__historySubOpen, set__overlayPaused, set__winOverlaySubOpen, set_currentLevel, set_lives, shadowGfx } from "./state.js?v=20261206natal20";
-import { loadNamespace, saveNamespace } from "../storage.js?v=20261206natal20";
-import { MAP_REGIONS } from "../data-progression.js?v=20261206natal20";
-import { applyBackground as applyBackgroundRaw } from "../background.js?v=20261206natal20";
-import { LEVELS, THEMES } from "../data-levels.js?v=20261206natal20";
-import { ensureAudio, SFX } from "../audio.js?v=20261206natal20";
-import { playTitleCard } from "../cinematics.js?v=20261206natal20";
-import { starsForLevel } from "../stars.js?v=20261206natal20";
-import { REGION_INTRO } from "../data-story.js?v=20261206natal20";
-import { VB_LEVEL_INTRO } from "../data-flavor.js?v=20261206natal20";
+import { vbSay } from "./dialogue.js?v=20261207natal21";
+import { startOverlay } from "./dom.js?v=20261207natal21";
+import { playLevelTransition } from "./door.js?v=20261207natal21";
+import { loadLevel } from "./level.js?v=20261207natal21";
+import { openOverlay, saveGame } from "./overlays.js?v=20261207natal21";
+import { showHistory } from "./quiz.js?v=20261207natal21";
+import { initPhaser } from "./scene.js?v=20261207natal21";
+import { currentLevel, getStartLives, mapProgress, pausedByTeacher, playerName, playerNameHUD, powerHaloGfx, sceneRef, score, set__historySubOpen, set__overlayPaused, set__winOverlaySubOpen, set_currentLevel, set_lives, shadowGfx, set_awaitingQuiz } from "./state.js?v=20261207natal21";
+import { loadNamespace, saveNamespace } from "../storage.js?v=20261207natal21";
+import { MAP_REGIONS } from "../data-progression.js?v=20261207natal21";
+import { applyBackground as applyBackgroundRaw } from "../background.js?v=20261207natal21";
+import { LEVELS, THEMES } from "../data-levels.js?v=20261207natal21";
+import { ensureAudio, SFX } from "../audio.js?v=20261207natal21";
+import { playTitleCard } from "../cinematics.js?v=20261207natal21";
+import { starsForLevel } from "../stars.js?v=20261207natal21";
+import { REGION_INTRO } from "../data-story.js?v=20261207natal21";
+import { VB_LEVEL_INTRO } from "../data-flavor.js?v=20261207natal21";
 
 
 // ===== Dicas =====
@@ -447,6 +447,13 @@ function startLevelFromMap(idx) {
   // daqui — era por isso que o robot deixava de se mexer ao entrar num nível
   // escolhido no mapa (ex.: nível 6, logo a seguir a completar o Mundo 1).
   set__overlayPaused( false);
+  // natal20 — CONGELA o nível antigo até o novo estar carregado e o cartão «Sabias que…?» fechado. Ao desligar a pausa
+  // do mapa (linha acima), o vigia do update() via «nada a bloquear» (o cartão de título da região e a transição não
+  // contam como overlay) e retomava a física: o nível ANTIGO corria ~5 s por baixo, com o VanBerto's invisível junto à
+  // porta e sem controlo, e podia perder vidas antes de o novo nível começar. loadLevel() volta a pôr awaitingQuiz a
+  // true e o cartão «Sabias que…?» liberta-o; aqui só o mantemos parado durante a viagem.
+  set_awaitingQuiz(true);
+  try { sceneRef?.physics?.pause(); } catch {}
   document.body.classList.add("game-started");
   // CORRIGIDO — entrar por aqui como primeiríssima ação da sessão (ex.: botão
   // "Mapa" do menu principal, sem passar por "Nova Aventura") arrancava sempre

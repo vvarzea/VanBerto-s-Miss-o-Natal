@@ -20,9 +20,9 @@
 import {
   player, malwareGroup, starPower, inBossFight, awaitingQuiz, _overlayPaused, pausedByTeacher,
   cursors, keyS, touch, score, set_score, scoreText, set__hudDirty,
-} from "./state.js?v=20261206natal20";
-import { showFloat } from "./feedback.js?v=20261206natal20";
-import { ensureAudio, beep } from "../audio.js?v=20261206natal20";
+} from "./state.js?v=20261207natal21";
+import { showFloat } from "./feedback.js?v=20261207natal21";
+import { ensureAudio, beep } from "../audio.js?v=20261207natal21";
 
 const CLOSED_MS = 7000, WARN_MS = 5500;
 const THROW_SPEED = 430, MAX_BOUNCES = 4, MAX_LIFE_MS = 5500, MAX_KILLS = 5;
