@@ -10,6 +10,10 @@
 >   novas sobre burlas de Natal nas salas secretas (`fact:` em `data-levels.js`).
 > - Ícones da aplicação (instalar no ecrã, separador do navegador) com gorro de Pai Natal.
 > - Textos festivos: chegada a cada mundo, falas de entrada dos 4 bosses, «Boas Festas» no ecrã de vitória e no certificado.
+> - **natal22 — agachar perto do presente pisado apanha-o** (`game/gifts.js`, `dia-crianca.css`, `index.html`): no telemóvel o botão 🎁
+>   passava despercebido. Agora basta **agachar (↓ / S / botão ↓) a menos de ~64 px de um presente fechado** para o apanhar; **X ou o
+>   botão 🎁 atiram**, e ↓ + X (com ↓ premido há > 0,7 s) pousa-o. O botão 🎁 **pulsa enquanto levas o presente**. A dica depois de
+>   pisar passou a «⬇ Agacha-te perto para apanhar». Novo teste de fumo: «Presente-armadilha: agachar perto apanha, X atira, ↓+X pousa».
 > - **natal21 — já não se morre «sem controlo» ao mudar de nível** (`game/map.js`): ao tocar num nível no mapa, o jogo mostra o cartão
 >   de título da região (~5 s) e a transição ANTES de carregar o nível novo. Como `startLevelFromMap()` desligava a pausa do mapa
 >   e esses ecrãs não contam como «overlay» para o vigia do `update()`, a física era retomada e o nível ANTIGO corria por baixo
@@ -180,7 +184,7 @@ e abrir <http://localhost:8000>.
 ## Versões e cache
 
 Todos os ficheiros carregados pelo `index.html` e todos os `import` internos levam **a mesma**
-string `?v=…` (atualmente `20261207natal21`). Tem de ser sempre igual em todo o lado: o mesmo módulo
+string `?v=…` (atualmente `20261207natal22`). Tem de ser sempre igual em todo o lado: o mesmo módulo
 importado com strings diferentes é carregado duas vezes, como duas instâncias separadas, e os
 browsers que já têm o jogo podem ficar com uma mistura de ficheiros velhos e novos.
 

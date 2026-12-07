@@ -1,4 +1,4 @@
-import { buildBossArt } from "./game/boss-art.js?v=20261207natal21";
+import { buildBossArt } from "./game/boss-art.js?v=20261207natal22";
 // ===== Geração de texturas Phaser/canvas — VanBerto's =====
 // Extraído de dia-crianca.js. Ficheiro 100% autocontido: cada função só
 // depende do parâmetro `scene` (instância Phaser) e de constantes locais.
