@@ -7,8 +7,8 @@
  *   1. PISAR     caíres em cima dele (com os pés na parte de cima do presente, mesmo a meio do salto) → fecha a tampa, RECOLHE OS PÉS e fica «tonto»
  *                (vilao_bug_c) e o VanBerto's ressalta. Fechado, NÃO faz mal. Se o deixares ~7 s, acorda
  *                (os pés espreitam e mexem nos últimos ~1,5 s).
- *   2. AGARRAR   perto dele, prime X (ou o botão 🎁 no telemóvel) → levas o presente à tua frente.
- *   3. ATIRAR    prime X outra vez → voa na direção para onde olhas, ressalta nas paredes e DERRUBA todos
+ *   2. AGARRAR   AGACHA-TE (↓ / S / botão ↓ no telemóvel) perto dele — ou prime X / o botão 🎁 — → levas o presente à tua frente.
+ *   3. ATIRAR    prime X (ou o botão 🎁, que pulsa enquanto levas o presente) → voa na direção para onde olhas, ressalta nas paredes e DERRUBA todos
  *                os maus que apanhar (+50, +100, +150… em cadeia). Com ↓ premido, em vez de atirar, pousa-o.
  *                Desfaz-se em confetti ao fim de 5 s, de 4 ressaltos ou de 5 maus derrubados.
  *
@@ -20,17 +20,18 @@
 import {
   player, malwareGroup, starPower, inBossFight, awaitingQuiz, _overlayPaused, pausedByTeacher,
   cursors, keyS, touch, score, set_score, scoreText, set__hudDirty,
-} from "./state.js?v=20261207natal21";
-import { showFloat } from "./feedback.js?v=20261207natal21";
-import { ensureAudio, beep } from "../audio.js?v=20261207natal21";
+} from "./state.js?v=20261207natal22";
+import { showFloat } from "./feedback.js?v=20261207natal22";
+import { ensureAudio, beep } from "../audio.js?v=20261207natal22";
 
 const CLOSED_MS = 7000, WARN_MS = 5500;
 const THROW_SPEED = 430, MAX_BOUNCES = 4, MAX_LIFE_MS = 5500, MAX_KILLS = 5;
-let carried = null;
+let carried = null, carriedAt = 0, noGrabUntil = 0, prevDown = false, btnState = null;
 let hintsLeft = 3;
 
 const flag = m => m && m.getData && m.getData("gift");
 const blocked = () => awaitingQuiz || _overlayPaused || pausedByTeacher || inBossFight || (player && player.scene && player.scene.physics.world.isPaused);
+const downHeld = () => !!(cursors && cursors.down && cursors.down.isDown) || !!(keyS && keyS.isDown) || !!(touch && touch.crouch);
 const facing = () => (player && player.flipX ? -1 : 1);
 
 /** Chamado por onHitMalware(): true = já tratado (pisão, ou presente inofensivo) → não há dano. */
@@ -57,7 +58,7 @@ export function tryStompGift(pl, m) {
   pl.setVelocityY(Math.min(pb.velocity.y, -430));                        // ressalto (mantém, se já subia mais depressa)
   set_score(score + 25); scoreText.setText(`🌟 Pontos: ${score}`); set__hudDirty(true);
   showFloat(scene, m.x, m.y - 46, "🎁 Pisado! +25", "#7c3aed");
-  if (hintsLeft > 0) { hintsLeft--; scene.time.delayedCall(450, () => showFloat(scene, m.x, m.y - 74, "Prime X para agarrar", "#1e1b4b")); }
+  if (hintsLeft > 0) { hintsLeft--; scene.time.delayedCall(450, () => showFloat(scene, m.x, m.y - 74, "⬇ Agacha-te perto para apanhar", "#1e1b4b")); }
   ensureAudio(); beep({ freq: 420, dur: 0.07, type: "square", vol: 0.06, slideTo: 760 });
   return true;
 }
@@ -85,6 +86,24 @@ function defeat(scene, e, points) {
   e.setActive(false).setVisible(false); if (e.body) e.body.setEnable(false);
 }
 
+/** Apanha o presente FECHADO mais próximo (a menos de ~64 px). Usado por X/🎁 e por «agachar perto». */
+function grabNearest(scene, now) {
+  if (carried && carried.active) return false;
+  let best = null, bd = 1e9;
+  malwareGroup.getChildren().forEach(m => {
+    if (!m.active || !m.visible || flag(m) !== "closed") return;
+    const dx = Math.abs(m.x - player.x), dy = Math.abs(m.y - player.y);
+    if (dx < 64 && dy < 70 && dx < bd) { best = m; bd = dx; }
+  });
+  if (!best) return false;
+  carried = best; carriedAt = now;
+  best.setData("gift", "carried"); best.setAlpha(1); best.setDepth(4);
+  best.body.setAllowGravity(false); best.setVelocity(0, 0);
+  showFloat(scene, player.x, player.y - 60, "🎁 Atira com X / 🎁", "#7c3aed");
+  ensureAudio(); beep({ freq: 500, dur: 0.06, type: "triangle", vol: 0.06, slideTo: 700 });
+  return true;
+}
+
 /** Tecla X / botão 🎁: agarra o presente fechado mais próximo, ou atira/pousa o que levas. */
 export function giftAction() {
   if (!player || blocked()) return;
@@ -93,7 +112,8 @@ export function giftAction() {
     const m = carried, dir = facing();
     carried = null;
     m.body.setAllowGravity(true);
-    if (cursors.down.isDown || (keyS && keyS.isDown) || touch.crouch) {      // ↓ + X: pousar à frente
+    if (downHeld() && now - carriedAt > 700) {                               // ↓ + X: pousar à frente
+      noGrabUntil = now + 600;                                               // não o voltar a apanhar logo a seguir
       m.setData("gift", "closed"); m.setData("closedAt", now);
       m.setVelocity(0, 0); m.x = player.x + dir * 40; ensureAudio(); beep({ freq: 300, dur: 0.05, type: "triangle", vol: 0.05 });
       return;
@@ -103,18 +123,7 @@ export function giftAction() {
     ensureAudio(); beep({ freq: 380, dur: 0.09, type: "triangle", vol: 0.07, slideTo: 760 });
     return;
   }
-  let best = null, bd = 1e9;
-  malwareGroup.getChildren().forEach(m => {
-    if (!m.active || !m.visible || flag(m) !== "closed") return;
-    const dx = Math.abs(m.x - player.x), dy = Math.abs(m.y - player.y);
-    if (dx < 64 && dy < 70 && dx < bd) { best = m; bd = dx; }
-  });
-  if (!best) return;
-  carried = best;
-  best.setData("gift", "carried"); best.setAlpha(1); best.setDepth(4);
-  best.body.setAllowGravity(false); best.setVelocity(0, 0);
-  showFloat(scene, player.x, player.y - 60, "🎁 X para atirar", "#7c3aed");
-  ensureAudio(); beep({ freq: 500, dur: 0.06, type: "triangle", vol: 0.06, slideTo: 700 });
+  grabNearest(scene, now);
 }
 
 /** Uma vez por frame (game/scene.js). */
@@ -124,6 +133,14 @@ export function updateGifts(scene, delta) {
   if (carried && !carried.active) carried = null;
   if (inBossFight && carried) { burst(carried); carried = null; }
   if (scene.physics.world.isPaused) return;
+
+  // AGACHAR perto de um presente fechado = apanhá-lo (no telemóvel não é preciso procurar o botão 🎁)
+  const down = downHeld();
+  if (down && !prevDown && !carried && now >= noGrabUntil && !blocked()) grabNearest(scene, now);
+  prevDown = down;
+  // o botão 🎁 pulsa enquanto levas o presente (é com ele que se atira)
+  const want = !!carried;
+  if (want !== btnState) { btnState = want; const b = document.getElementById("btnGrab"); if (b) b.classList.toggle("gift-ready", want); }
 
   // presente carregado: segue o VanBerto's, à frente
   if (carried) {

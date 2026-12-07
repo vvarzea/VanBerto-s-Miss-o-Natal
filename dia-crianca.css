@@ -3260,3 +3260,7 @@ body.hc-mode .btn:focus-visible { outline-color: #ffffff !important; box-shadow:
 .tc-right > * { direction:ltr; }
 .touch-grab { border-color:#7c3aed; font-size:22px; }
 .touch-grab.pressed { background: rgba(124,58,237,0.35); }
+/* natal22: enquanto levas o presente, o botão 🎁 pulsa (é com ele que se atira) */
+.touch-grab.gift-ready { background: rgba(196,167,255,0.92); border-color:#7c3aed; box-shadow: 0 0 0 0 rgba(124,58,237,0.65), 0 6px 20px rgba(30,27,75,0.20); animation: giftPulse 0.9s ease-out infinite; }
+@keyframes giftPulse { 0% { box-shadow: 0 0 0 0 rgba(124,58,237,0.65), 0 6px 20px rgba(30,27,75,0.20); } 100% { box-shadow: 0 0 0 16px rgba(124,58,237,0), 0 6px 20px rgba(30,27,75,0.20); } }
+@media (prefers-reduced-motion: reduce) { .touch-grab.gift-ready { animation: none; } }

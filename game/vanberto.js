@@ -7,10 +7,10 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { historyOverlay, startOverlay } from "./dom.js?v=20261207natal21";
-import { showFloat } from "./feedback.js?v=20261207natal21";
-import { _eyeOverrideUntil, _overlayPaused, awaitingQuiz, awaitingStory, doubleJumpActive, invuln, pausedByTeacher, player, powered, set__eyeOverrideUntil, starPower } from "./state.js?v=20261207natal21";
-import { ensureAudio, beep } from "../audio.js?v=20261207natal21";
+import { historyOverlay, startOverlay } from "./dom.js?v=20261207natal22";
+import { showFloat } from "./feedback.js?v=20261207natal22";
+import { _eyeOverrideUntil, _overlayPaused, awaitingQuiz, awaitingStory, doubleJumpActive, invuln, pausedByTeacher, player, powered, set__eyeOverrideUntil, starPower } from "./state.js?v=20261207natal22";
+import { ensureAudio, beep } from "../audio.js?v=20261207natal22";
 
 // ===== Animação VanBerto =====
 

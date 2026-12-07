@@ -192,6 +192,53 @@ with sync_playwright() as p:
         pg.wait_for_timeout(700); pg.click("#btnCloseQuiz")
         pg.wait_for_selector("#lcContinue", state="visible", timeout=15000); pg.wait_for_timeout(800); pg.click("#lcContinue")
 
+    @test("Presente-armadilha: agachar perto apanha, X atira, ↓+X pousa")
+    def _():
+        errs=[]; pg=new_page(B,errs=errs,touch=True)
+        to_level1(pg); start_level(pg); pg.wait_for_selector("canvas",timeout=15000); wait_playable(pg)
+        pg.wait_for_timeout(600)
+        out=pg.evaluate("""async ([stamp])=>{
+          const S=await import('/game/state.js?v='+stamp), Lv=await import('/game/level.js?v='+stamp);
+          const sc=S.player.scene, p=S.player, W=ms=>new Promise(r=>setTimeout(r,ms));
+          const key=(type,code,kc)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code,keyCode:kc,which:kc,bubbles:true}));
+          document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
+          S.set_lives(3); S.set_awaitingStory(false); Lv.loadLevel(sc,2); S.set_awaitingQuiz(false); sc.physics.resume(); await W(400);
+          const all=S.malwareGroup.getChildren().filter(m=>m.active&&!m.getData('isBoss'));
+          const g=all.find(m=>m.getData('pattern')==='jumper')||all[0]; const g2=all.find(m=>m!==g);
+          [g,g2].forEach(m=>{ m.setData('pattern','jumper'); m.setTexture('vilao_bug'); });
+          all.forEach(m=>{ if(m!==g&&m!==g2){ m.setActive(false).setVisible(false); if(m.body) m.body.enable=false; } });
+          const res={};
+          const close=(m,x)=>{ m.setActive(true).setVisible(true); if(m.body) m.body.enable=true; m.setPosition(x,480); m.setVelocity(0,0); m.setData('speed',0); m.setData('gift','closed'); m.setData('closedAt',sc.time.now); m.setTexture('vilao_bug_c'); };
+          const place=(x)=>{ p.setPosition(x,460); p.setVelocity(0,0); S.set_invuln(true); };
+          // A) teclado ↓ perto de presente fechado → apanha
+          close(g,900); place(850); await W(300);
+          key('keydown','ArrowDown',40); await W(150); key('keyup','ArrowDown',40); await W(150);
+          res.A_teclado=g.getData('gift');
+          const btn=document.getElementById('btnGrab'); res.A_botaoPulsa=btn.classList.contains('gift-ready');
+          // B) X → atira
+          key('keydown','KeyX',88); key('keyup','KeyX',88); await W(250);
+          res.B_aposX=g.getData('gift'); res.B_vx=Math.round(g.body.velocity.x);
+          await W(400); g.setActive(false).setVisible(false); if(g.body) g.body.enable=false; 
+          // C) ↓ longe (>64 px) não apanha
+          close(g2,1100); place(900); await W(300);
+          key('keydown','ArrowDown',40); await W(150); key('keyup','ArrowDown',40); await W(150);
+          res.C_longe=g2.getData('gift');
+          // D) botão ↓ do telemóvel (touch.crouch) perto → apanha
+          place(1060); await W(300);
+          S.touch.crouch=true; await W(150); S.touch.crouch=false; await W(150);
+          res.D_touch=g2.getData('gift');
+          // E) segurar ↓ >0,7 s e carregar X → pousa, e não o volta a apanhar logo
+          S.touch.crouch=true; await W(900); key('keydown','KeyX',88); key('keyup','KeyX',88); await W(200);
+          res.E_aposPousar=g2.getData('gift');
+          await W(300); res.E_naoReapanha=g2.getData('gift'); S.touch.crouch=false;
+          res.botaoApagado=!btn.classList.contains('gift-ready');
+          return res; }""",[STAMP])
+        print("   ",out)
+        ok = out["A_teclado"]=="carried" and out["A_botaoPulsa"] and out["B_aposX"]=="thrown" and out["B_vx"]>300 and out["C_longe"]=="closed" and out["D_touch"]=="carried" and out["E_aposPousar"]=="closed" and out["E_naoReapanha"]=="closed" and out["botaoApagado"]
+        pg.context.close()
+        assert ok, str(out)
+        return "↓ apanha (teclado e toque), X atira, ↓+X pousa, longe não apanha, botão 🎁 pulsa"
+
     @test("Progressão: cada nível que começa pede os fundos seguintes (o do mundo 2 só ao chegar ao nível 3)")
     def _():
         errs, imgs = [], []; pg = new_page(B, errs=errs)

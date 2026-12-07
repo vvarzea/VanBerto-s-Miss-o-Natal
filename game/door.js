@@ -7,19 +7,19 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { showLevelCompleteCelebration, showRightRecovered } from "./artefacts.js?v=20261207natal21";
-import { quizOverlay } from "./dom.js?v=20261207natal21";
-import { nextLevel } from "./flow.js?v=20261207natal21";
-import { markLevelCompleted } from "./map.js?v=20261207natal21";
-import { pickQuizForLevel, showQuiz } from "./quiz.js?v=20261207natal21";
-import { snapPlayerToGround } from "./rooms.js?v=20261207natal21";
-import { _doorAnimRunning, _doorWatchdogTimer, _landingCheckTimer, _levelAtDoorTrigger, _starMelodyInterval, awaitingQuiz, awaitingStory, currentLevel, door, doorOverlap, doubleJumpCountdown, doubleJumpTimer, invuln, invulnBlinkEvent, invulnEndEvent, itemsCollected, itemsTotal, livesLostThisLevel, mapProgress, player, playerName, powerCountdown, powerHaloGfx, poweredTimer, set__doorAnimRunning, set__doorWatchdogTimer, set__landingCheckTimer, set__levelAtDoorTrigger, set__starMelodyInterval, set_awaitingQuiz, set_doorOverlap, set_doubleJumpActive, set_doubleJumpCountdown, set_doubleJumpTimer, set_invuln, set_invulnBlinkEvent, set_invulnEndEvent, set_lastQuizTheme, set_powerCountdown, set_powered, set_poweredTimer, set_starPower, set_starPowerCountdown, set_starPowerTimer, shadowGfx, starPowerCountdown, starPowerTimer, touch } from "./state.js?v=20261207natal21";
-import { playVanBertoDance } from "./vanberto.js?v=20261207natal21";
-import { ensureAudio, SFX } from "../audio.js?v=20261207natal21";
-import { LEVELS, THEMES } from "../data-levels.js?v=20261207natal21";
-import { finalizeLevelStars } from "../stars.js?v=20261207natal21";
-import { checkAchievements } from "../achievements.js?v=20261207natal21";
-import { LEVEL_ENTRY_PHRASES } from "../data-flavor.js?v=20261207natal21";
+import { showLevelCompleteCelebration, showRightRecovered } from "./artefacts.js?v=20261207natal22";
+import { quizOverlay } from "./dom.js?v=20261207natal22";
+import { nextLevel } from "./flow.js?v=20261207natal22";
+import { markLevelCompleted } from "./map.js?v=20261207natal22";
+import { pickQuizForLevel, showQuiz } from "./quiz.js?v=20261207natal22";
+import { snapPlayerToGround } from "./rooms.js?v=20261207natal22";
+import { _doorAnimRunning, _doorWatchdogTimer, _landingCheckTimer, _levelAtDoorTrigger, _starMelodyInterval, awaitingQuiz, awaitingStory, currentLevel, door, doorOverlap, doubleJumpCountdown, doubleJumpTimer, invuln, invulnBlinkEvent, invulnEndEvent, itemsCollected, itemsTotal, livesLostThisLevel, mapProgress, player, playerName, powerCountdown, powerHaloGfx, poweredTimer, set__doorAnimRunning, set__doorWatchdogTimer, set__landingCheckTimer, set__levelAtDoorTrigger, set__starMelodyInterval, set_awaitingQuiz, set_doorOverlap, set_doubleJumpActive, set_doubleJumpCountdown, set_doubleJumpTimer, set_invuln, set_invulnBlinkEvent, set_invulnEndEvent, set_lastQuizTheme, set_powerCountdown, set_powered, set_poweredTimer, set_starPower, set_starPowerCountdown, set_starPowerTimer, shadowGfx, starPowerCountdown, starPowerTimer, touch } from "./state.js?v=20261207natal22";
+import { playVanBertoDance } from "./vanberto.js?v=20261207natal22";
+import { ensureAudio, SFX } from "../audio.js?v=20261207natal22";
+import { LEVELS, THEMES } from "../data-levels.js?v=20261207natal22";
+import { finalizeLevelStars } from "../stars.js?v=20261207natal22";
+import { checkAchievements } from "../achievements.js?v=20261207natal22";
+import { LEVEL_ENTRY_PHRASES } from "../data-flavor.js?v=20261207natal22";
 
 // ===== Porta + Quiz =====
 
