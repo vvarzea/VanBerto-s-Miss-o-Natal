@@ -10,6 +10,26 @@
 >   novas sobre burlas de Natal nas salas secretas (`fact:` em `data-levels.js`).
 > - Ícones da aplicação (instalar no ecrã, separador do navegador) com gorro de Pai Natal.
 > - Textos festivos: chegada a cada mundo, falas de entrada dos 4 bosses, «Boas Festas» no ecrã de vitória e no certificado.
+> - **natal24 — o 🎁 atira sempre; o portal só abre depois de jogares** (`game/gifts.js`, `game/items.js`, `game/level.js`, `game/door.js`):
+>   (1) **Atirar com o ↓ ainda premido:** quem apanhava o presente agachando-se e continuava com o dedo no ↓ carregava no 🎁/X e o jogo
+>   *pousava* o presente em vez de o atirar («apanho e não consigo mandar»). Agora o 🎁/X **atira sempre**; só pousa se carregares no ↓
+>   DE NOVO depois de apanhar (e o mantiveres). Teste com toque real no botão 🎁. (2) **Garantia «nível não se faz sem jogar»:** há um
+>   relógio de jogo por nível (`playedMs()` em `items.js`, só conta quando o jogo está a correr — sem cartões, quiz, pausa ou transição)
+>   e o portal só abre depois de `MIN_PLAY_MS` = 6 s (as 2 funções de overlap da porta, em `level.js` e `door.js`). Não consegui
+>   reproduzir o «nível 2 apareceu como feito sem eu jogar» (fluxo completo com toques reais e toques duplos: a lista de níveis
+>   concluídos ficou sempre certa), por isso isto é uma barreira de segurança, não a correção de uma causa encontrada. Teste novo:
+>   «Portal: não abre antes de 6 s de jogo a correr no nível»; os testes que usam `teleport_to_door` esperam por esse relógio.
+> - **natal23 — caixa do presente justa, chuto, brilho, vibração e «Saltar» nos cartões** (`game/gifts.js`, `cinematics.js`,
+>   `dia-crianca.css`, `index.html`): (1) **Caixa de colisão do presente FIXA (42×46 px, encostada aos pés)**: o desenho estica/encolhe
+>   ao andar (escalas absolutas em `level.js`) e a caixa do Arcade seguia essa escala — chegava a 65×51 px para um desenho de ~36 px
+>   («bati sem lhe tocar»). Medido: largura 41,9–42,1 e altura 46,0–46,1 enquanto a escala varia 0,95–1,20. (2) **Chutar**: ir
+>   contra um presente fechado, de lado e a andar (≥ 90 px/s), atira-o como a carapaça do Mário; não chuta se estiveres agachado
+>   (queres apanhá-lo), se já levas um presente, a cada pisão (450 ms de carência) nem quando estás por cima. (3) **Brilho amarelo a
+>   piscar** num presente fechado quando estás a < 96 px, e dica «⬇ Agacha-te» (3×); alcance de apanhar 64 → 70 px. (4) **Vibração**
+>   curta (`navigator.vibrate`, Android/Chrome; o Safari do iPhone ignora; respeita «reduzir movimento») ao pisar (22 ms), apanhar
+>   (14), atirar ([10,20,28]), chutar (30) e derrubar um mau (18). (5) **Cartão de título da região** (o que aparece ao tocar num nível
+>   do mapa) ganhou um botão **«Saltar ⏭»** que o fecha de uma vez (antes: 2 toques ou ~5 s). Novos testes de fumo: «Presente-armadilha:
+>   caixa fixa, pisão e chuto vibram…» e «Cartão de título: Saltar».
 > - **natal22 — agachar perto do presente pisado apanha-o** (`game/gifts.js`, `dia-crianca.css`, `index.html`): no telemóvel o botão 🎁
 >   passava despercebido. Agora basta **agachar (↓ / S / botão ↓) a menos de ~64 px de um presente fechado** para o apanhar; **X ou o
 >   botão 🎁 atiram**, e ↓ + X (com ↓ premido há > 0,7 s) pousa-o. O botão 🎁 **pulsa enquanto levas o presente**. A dica depois de
@@ -184,7 +204,7 @@ e abrir <http://localhost:8000>.
 ## Versões e cache
 
 Todos os ficheiros carregados pelo `index.html` e todos os `import` internos levam **a mesma**
-string `?v=…` (atualmente `20261207natal22`). Tem de ser sempre igual em todo o lado: o mesmo módulo
+string `?v=…` (atualmente `20261209natal24`). Tem de ser sempre igual em todo o lado: o mesmo módulo
 importado com strings diferentes é carregado duas vezes, como duas instâncias separadas, e os
 browsers que já têm o jogo podem ficar com uma mistura de ficheiros velhos e novos.
 
