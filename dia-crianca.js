@@ -14,30 +14,30 @@
  * DOMContentLoaded são agora funções init_<módulo>_<n>() chamadas aqui, na MESMA ordem de antes.
  *************************************************/
 
-import { init_dom_0 } from "./game/dom.js?v=20261207natal22";
-import { init_overlays_0, init_overlays_1 } from "./game/overlays.js?v=20261207natal22";
-import { init_quiz_0 } from "./game/quiz.js?v=20261207natal22";
-import { init_map_0 } from "./game/map.js?v=20261207natal22";
-import { init_artefacts_0 } from "./game/artefacts.js?v=20261207natal22";
-import { init_scene_0 } from "./game/scene.js?v=20261207natal22";
-import { init_ui_0, init_ui_1 } from "./game/ui.js?v=20261207natal22";
-import { init_stats_0, init_stats_1, init_stats_2 } from "./game/stats.js?v=20261207natal22";
-import { init_screens_0 } from "./game/screens.js?v=20261207natal22";
-import { init_vanberto_0 } from "./game/vanberto.js?v=20261207natal22";
-import "./game/dialogue.js?v=20261207natal22";
-import "./game/feedback.js?v=20261207natal22";
-import "./game/state.js?v=20261207natal22";
-import "./game/world.js?v=20261207natal22";
-import "./game/level.js?v=20261207natal22";
-import "./game/rooms.js?v=20261207natal22";
-import "./game/door.js?v=20261207natal22";
-import "./game/boss-core.js?v=20261207natal22";
-import "./game/boss-attacks.js?v=20261207natal22";
-import "./game/boss-combat.js?v=20261207natal22";
-import "./game/boss-end.js?v=20261207natal22";
-import "./game/flow.js?v=20261207natal22";
-import "./game/items.js?v=20261207natal22";
-import "./game/input.js?v=20261207natal22";
+import { init_dom_0 } from "./game/dom.js?v=20261209natal24";
+import { init_overlays_0, init_overlays_1 } from "./game/overlays.js?v=20261209natal24";
+import { init_quiz_0 } from "./game/quiz.js?v=20261209natal24";
+import { init_map_0 } from "./game/map.js?v=20261209natal24";
+import { init_artefacts_0 } from "./game/artefacts.js?v=20261209natal24";
+import { init_scene_0 } from "./game/scene.js?v=20261209natal24";
+import { init_ui_0, init_ui_1 } from "./game/ui.js?v=20261209natal24";
+import { init_stats_0, init_stats_1, init_stats_2 } from "./game/stats.js?v=20261209natal24";
+import { init_screens_0 } from "./game/screens.js?v=20261209natal24";
+import { init_vanberto_0 } from "./game/vanberto.js?v=20261209natal24";
+import "./game/dialogue.js?v=20261209natal24";
+import "./game/feedback.js?v=20261209natal24";
+import "./game/state.js?v=20261209natal24";
+import "./game/world.js?v=20261209natal24";
+import "./game/level.js?v=20261209natal24";
+import "./game/rooms.js?v=20261209natal24";
+import "./game/door.js?v=20261209natal24";
+import "./game/boss-core.js?v=20261209natal24";
+import "./game/boss-attacks.js?v=20261209natal24";
+import "./game/boss-combat.js?v=20261209natal24";
+import "./game/boss-end.js?v=20261209natal24";
+import "./game/flow.js?v=20261209natal24";
+import "./game/items.js?v=20261209natal24";
+import "./game/input.js?v=20261209natal24";
 
 window.addEventListener("DOMContentLoaded", () => {
   init_dom_0();

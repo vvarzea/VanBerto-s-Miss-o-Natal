@@ -7,22 +7,22 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { createArtOrbs } from "./artefacts.js?v=20261207natal22";
-import { addBlocksAndPlatforms } from "./blocks.js?v=20261207natal22";
-import { clearBossArenaDecor } from "./boss-core.js?v=20261207natal22";
-import { tryOpenDoor } from "./door.js?v=20261207natal22";
-import { showFloat } from "./feedback.js?v=20261207natal22";
-import { armStartGrace, clearDoubleJump, clearPower, clearStarPower } from "./items.js?v=20261207natal22";
-import { applyBackground, bgKeyForLevel, prefetchBackgrounds } from "./map.js?v=20261207natal22";
-import { saveGame } from "./overlays.js?v=20261207natal22";
-import { setCrouchHitbox, snapPlayerToGround } from "./rooms.js?v=20261207natal22";
-import { _doorWatchdogTimer, _landingCheckTimer, awaitingQuiz, bossExtremoAllies, bossState, bossTimers, currentLevel, currentLevelTip, decorativePipes, difficulty, door, doorOverlap, enemyTimers, getDifficulty, getMaxLives, getVillainJumpIntervalMult, getVillainSpeedMult, heartsGfx, hudText, invuln, isItemVisibleInDificil, isReducibleItemKind, isStarAllowedExtremo, itemCountText, itemsCollected, itemsGroup, itemsTotal, lives, malwareGroup, pipeExitDecor, pipes, platforms, player, playerName, playerNameHUD, powerHaloGfx, powerIndicator, powered, progressFill, resetPipeWarpState, score, scoreText, set__doorAnimRunning, set__doorWatchdogTimer, set__hudDirty, set__landingCheckTimer, set__pendingEntranceReveal, set_awaitingQuiz, set_bossExtremoAllies, set_bossTimers, set_collectedItemIndices, set_collectedRoomPipes, set_controlsInvertedUntil, set_currentLevel, set_currentLevelTip, set_decorativePipes, set_door, set_doorOverlap, set_enemyTimers, set_extraShieldCounted, set_inSecretRoom, set_invuln, set_isCrouching, set_itemsCollected, set_itemsTotal, set_livesLostThisLevel, set_pipeExitDecor, set_pipes, set_secretRoomHidden, set_secretRoomReturn, set_secretRoomTemp, shadowGfx, tipText, touch } from "./state.js?v=20261207natal22";
-import { clearHazards, clearMovingPlatforms, clearPipeHintSign, clearSecretSigns, clearSecrets, clearTrampolines, difficultyFactor, spawnBalloons, spawnCritters, spawnHazards, spawnLevelSign, spawnMovingPlatforms, spawnPipeHintSign, spawnSecrets, spawnShields, spawnTrampolines } from "./world.js?v=20261207natal22";
-import { LEVELS, THEMES } from "../data-levels.js?v=20261207natal22";
-import { resetLevelStarTracking } from "../stars.js?v=20261207natal22";
-import { makePlatformTextureThemed, makePipeTexture } from "../textures.js?v=20261207natal22";
-import { spawnPlatformDecor, resetDoorGlow } from "../background.js?v=20261207natal22";
-import { ensureAudio, SFX, beep } from "../audio.js?v=20261207natal22";
+import { createArtOrbs } from "./artefacts.js?v=20261209natal24";
+import { addBlocksAndPlatforms } from "./blocks.js?v=20261209natal24";
+import { clearBossArenaDecor } from "./boss-core.js?v=20261209natal24";
+import { tryOpenDoor } from "./door.js?v=20261209natal24";
+import { showFloat } from "./feedback.js?v=20261209natal24";
+import { armStartGrace, playedEnough, clearDoubleJump, clearPower, clearStarPower } from "./items.js?v=20261209natal24";
+import { applyBackground, bgKeyForLevel, prefetchBackgrounds } from "./map.js?v=20261209natal24";
+import { saveGame } from "./overlays.js?v=20261209natal24";
+import { setCrouchHitbox, snapPlayerToGround } from "./rooms.js?v=20261209natal24";
+import { _doorWatchdogTimer, _landingCheckTimer, awaitingQuiz, bossExtremoAllies, bossState, bossTimers, currentLevel, currentLevelTip, decorativePipes, difficulty, door, doorOverlap, enemyTimers, getDifficulty, getMaxLives, getVillainJumpIntervalMult, getVillainSpeedMult, heartsGfx, hudText, invuln, isItemVisibleInDificil, isReducibleItemKind, isStarAllowedExtremo, itemCountText, itemsCollected, itemsGroup, itemsTotal, lives, malwareGroup, pipeExitDecor, pipes, platforms, player, playerName, playerNameHUD, powerHaloGfx, powerIndicator, powered, progressFill, resetPipeWarpState, score, scoreText, set__doorAnimRunning, set__doorWatchdogTimer, set__hudDirty, set__landingCheckTimer, set__pendingEntranceReveal, set_awaitingQuiz, set_bossExtremoAllies, set_bossTimers, set_collectedItemIndices, set_collectedRoomPipes, set_controlsInvertedUntil, set_currentLevel, set_currentLevelTip, set_decorativePipes, set_door, set_doorOverlap, set_enemyTimers, set_extraShieldCounted, set_inSecretRoom, set_invuln, set_isCrouching, set_itemsCollected, set_itemsTotal, set_livesLostThisLevel, set_pipeExitDecor, set_pipes, set_secretRoomHidden, set_secretRoomReturn, set_secretRoomTemp, shadowGfx, tipText, touch } from "./state.js?v=20261209natal24";
+import { clearHazards, clearMovingPlatforms, clearPipeHintSign, clearSecretSigns, clearSecrets, clearTrampolines, difficultyFactor, spawnBalloons, spawnCritters, spawnHazards, spawnLevelSign, spawnMovingPlatforms, spawnPipeHintSign, spawnSecrets, spawnShields, spawnTrampolines } from "./world.js?v=20261209natal24";
+import { LEVELS, THEMES } from "../data-levels.js?v=20261209natal24";
+import { resetLevelStarTracking } from "../stars.js?v=20261209natal24";
+import { makePlatformTextureThemed, makePipeTexture } from "../textures.js?v=20261209natal24";
+import { spawnPlatformDecor, resetDoorGlow } from "../background.js?v=20261209natal24";
+import { ensureAudio, SFX, beep } from "../audio.js?v=20261209natal24";
 
 // ===== Carregar nível =====
 
@@ -213,6 +213,7 @@ export function loadLevel(scene,idx){
   const _spawnX = L.spawn.x; // guardar spawn para verificação de distância mínima
   set_doorOverlap( scene.physics.add.overlap(player,door,()=>{
     if(awaitingQuiz||_doorTriggered||invuln) return;
+    if(!playedEnough()) return;   // natal24: o portal só abre depois de jogares mesmo (≥ 6 s de jogo a correr neste nível)
     // Segurança: ignorar overlap se o player ainda está perto do spawn (evita disparo falso no 1º frame após resume)
     if(Math.abs(player.x - _spawnX) < 200) return;
     _doorTriggered=true;

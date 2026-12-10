@@ -100,6 +100,12 @@ TELEPORT_JS = """async()=>{ const s=window.__dc_game.scene.scenes[0], kids=s.chi
 def teleport_to_door(pg):
     """Apanha os itens do nível e vai ao portal. Repete se o nível ainda estiver a montar-se (evita falhas esporádicas)."""
     wait_js(pg, "window.__dc_game.scene.scenes[0].children.list.some(c=>c.texture&&/^door/.test(c.texture.key))", 20000)
+    # natal24: o portal só abre depois de 6 s de jogo a correr no nível — espera por esse relógio (máx. 20 s, sem rebentar)
+    for _ in range(40):
+        try:
+            if pg.evaluate("async (stamp)=>{ const I=await import('/game/items.js?v='+stamp); return I.playedMs()>=I.MIN_PLAY_MS; }", STAMP): break
+        except Exception: pass
+        pg.wait_for_timeout(500)
     for attempt in range(4):
         pg.wait_for_timeout(800 if attempt == 0 else 1800)
         try:
@@ -238,6 +244,127 @@ with sync_playwright() as p:
         pg.context.close()
         assert ok, str(out)
         return "↓ apanha (teclado e toque), X atira, ↓+X pousa, longe não apanha, botão 🎁 pulsa"
+
+    @test("Presente-armadilha: caixa fixa, pisão e chuto vibram, chuto de lado, brilho perto")
+    def _():
+        errs=[]; pg=new_page(B,errs=errs,touch=True)
+        to_level1(pg); start_level(pg); pg.wait_for_selector("canvas",timeout=15000); wait_playable(pg)
+        pg.wait_for_timeout(600)
+        out=pg.evaluate("""async ([stamp])=>{
+          const S=await import('/game/state.js?v='+stamp), Lv=await import('/game/level.js?v='+stamp);
+          const sc=S.player.scene, p=S.player, W=ms=>new Promise(r=>setTimeout(r,ms));
+          const key=(type,code,kc)=>window.dispatchEvent(new KeyboardEvent(type,{code,key:code,keyCode:kc,which:kc,bubbles:true}));
+          window.__vib=[]; Object.defineProperty(navigator,'vibrate',{value:(x)=>{window.__vib.push(x);return true;},configurable:true});
+          document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
+          S.set_lives(3); S.set_awaitingStory(false); Lv.loadLevel(sc,2); S.set_awaitingQuiz(false); sc.physics.resume(); await W(400);
+          const all=S.malwareGroup.getChildren().filter(m=>m.active&&!m.getData('isBoss'));
+          const g=all.find(m=>m.getData('pattern')==='jumper')||all[0], g2=all.find(m=>m!==g);
+          [g,g2].forEach(m=>{ m.setData('pattern','jumper'); m.setTexture('vilao_bug'); });
+          all.forEach(m=>{ if(m!==g&&m!==g2){ m.setActive(false).setVisible(false); if(m.body) m.body.enable=false; } });
+          const res={}; S.set_invuln(true);
+          // A) caixa de colisão FIXA enquanto o desenho estica/encolhe
+          g.setData('speed',1); g.setVelocityX(0); g.setPosition(1500,480); p.setPosition(300,460); p.setVelocity(0,0);
+          let minW=1e9,maxW=0,minH=1e9,maxH=0,minS=9,maxS=0;
+          for(let i=0;i<45;i++){ await W(40); minW=Math.min(minW,g.body.width); maxW=Math.max(maxW,g.body.width); minH=Math.min(minH,g.body.height); maxH=Math.max(maxH,g.body.height); minS=Math.min(minS,g.scaleX); maxS=Math.max(maxS,g.scaleX); }
+          res.A_caixa={w:[+minW.toFixed(1),+maxW.toFixed(1)],h:[+minH.toFixed(1),+maxH.toFixed(1)],escalaX:[+minS.toFixed(2),+maxS.toFixed(2)]};
+          // B) pisar vibra
+          window.__vib.length=0; g.setPosition(900,400); g.setVelocity(0,0); await W(500); const gx0=g.x, gy0=g.y; p.setPosition(gx0,gy0-130); p.setVelocity(0,320); await W(350);
+          res.B_pisado=g.getData('gift'); res.B_vib=window.__vib.slice();
+          // C) brilho: perto brilha, longe não
+          p.setPosition(gx0-50,gy0-20); p.setVelocity(0,0); await W(250); res.C_perto=!!g.getData('glow');
+          p.setPosition(gx0-400,gy0-20); await W(250); res.C_longe=!!g.getData('glow');
+          // D) agachar (toque) perto NÃO chuta, apanha; vibra
+          g.setData('closedAt', sc.time.now-1000); p.setPosition(gx0-40,gy0-20); p.setVelocity(0,0); await W(150);
+          window.__vib.length=0; S.touch.crouch=true; key('keydown','ArrowRight',39); await W(300); key('keyup','ArrowRight',39);
+          res.D_agachado=g.getData('gift'); S.touch.crouch=false; res.D_vib=window.__vib.slice();
+          // E) pousar e CHUTAR de lado a andar
+          await W(150); S.touch.crouch=true; await W(900); key('keydown','KeyX',88); key('keyup','KeyX',88); await W(250); S.touch.crouch=false;
+          res.E_pousado=g.getData('gift');
+          g.setPosition(gx0+60,gy0); g.setVelocity(0,0); g.setData('gift','closed'); g.setData('closedAt', sc.time.now-1000); g.setTexture('vilao_bug_c');
+          await W(300); p.setPosition(gx0-120,gy0-20); p.setVelocity(0,0); await W(200); window.__vib.length=0;
+          key('keydown','ArrowRight',39);
+          for(let i=0;i<40 && g.getData('gift')==='closed';i++) await W(40);
+          res.E_chuto=g.getData('gift'); res.E_vx=Math.round(g.body.velocity.x); res.E_vib=window.__vib.slice();
+          key('keyup','ArrowRight',39);
+          return res; }""",[STAMP])
+        print("   ",out)
+        a=out["A_caixa"]
+        ok = (a["w"][1]-a["w"][0]<1.0 and a["h"][1]-a["h"][0]<1.0 and abs(a["w"][0]-42)<1.5 and abs(a["h"][0]-46)<1.5 and a["escalaX"][1]-a["escalaX"][0]>0.05) \
+          and out["B_pisado"]=="closed" and len(out["B_vib"])>=1 and out["C_perto"] and not out["C_longe"] \
+          and out["D_agachado"]=="carried" and len(out["D_vib"])>=1 and out["E_pousado"]=="closed" \
+          and out["E_chuto"]=="thrown" and out["E_vx"]>300 and len(out["E_vib"])>=1
+        pg.context.close()
+        assert ok, str(out)
+        return "caixa 42×46 fixa com o desenho a esticar, pisão/apanhar/chuto vibram, chuta de lado, agachar apanha em vez de chutar, brilho só perto"
+
+    @test("Cartão de título: «Saltar» fecha-o de uma vez")
+    def _():
+        errs=[]; pg=new_page(B,errs=errs,touch=True)
+        to_level1(pg); start_level(pg); pg.wait_for_selector("canvas",timeout=15000); wait_playable(pg)
+        r=pg.evaluate("""async ([stamp])=>{
+          const C=await import('/cinematics.js?v='+stamp); const W=ms=>new Promise(r=>setTimeout(r,ms));
+          let done=false; C.playTitleCard({icon:'🎄',name:'Teste',sub:'sub',lines:['linha 1','linha 2']},()=>{done=true;});
+          await W(100); const el=document.getElementById('cineTitleCard'); const shown=el.classList.contains('show');
+          const btn=document.getElementById('ctcSkip'); const vis=!!btn && getComputedStyle(btn).display!=='none';
+          const t0=performance.now(); btn.click(); await W(600);
+          return {shown, vis, done, ms:Math.round(performance.now()-t0), aindaVisivel:el.classList.contains('show')}; }""",[STAMP])
+        print("   ",r)
+        pg.context.close()
+        assert r["shown"] and r["vis"] and r["done"] and not r["aindaVisivel"], str(r)
+        return "botão Saltar visível e fecha o cartão (e continua) em <0,6 s, sem esperar pelas 2 falas"
+
+    @test("Presente-armadilha: com o ↓ ainda premido o botão 🎁 atira (toque real)")
+    def _():
+        errs=[]; pg=new_page(B,errs=errs,touch=True)
+        to_level1(pg); start_level(pg); pg.wait_for_selector("canvas",timeout=15000); wait_playable(pg)
+        pg.wait_for_timeout(600)
+        st="/game/state.js?v="+STAMP
+        s1=pg.evaluate("""async ([stamp])=>{
+          const S=await import('/game/state.js?v='+stamp), Lv=await import('/game/level.js?v='+stamp);
+          const sc=S.player.scene, p=S.player, W=ms=>new Promise(r=>setTimeout(r,ms));
+          document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
+          S.set_lives(3); S.set_awaitingStory(false); Lv.loadLevel(sc,2); S.set_awaitingQuiz(false); sc.physics.resume(); await W(400);
+          const all=S.malwareGroup.getChildren().filter(m=>m.active&&!m.getData('isBoss'));
+          const g=all.find(m=>m.getData('pattern')==='jumper')||all[0];
+          g.setData('pattern','jumper'); g.setTexture('vilao_bug');
+          all.forEach(m=>{ if(m!==g){ m.setActive(false).setVisible(false); if(m.body) m.body.enable=false; } });
+          S.set_invuln(true); window.__g=g;
+          g.setData('speed',1); g.setVelocityX(0); g.setPosition(900,400); g.setVelocity(0,0); await W(500);
+          const gx0=g.x, gy0=g.y;
+          g.setData('gift','closed'); g.setData('closedAt',sc.time.now); g.setTexture('vilao_bug_c');
+          p.setPosition(gx0-40,gy0-20); p.setVelocity(0,0); await W(250);
+          S.touch.crouch=true;                         // agacha-se (como com o dedo no ↓) e CONTINUA a segurar
+          await W(500);
+          return {apanhado:g.getData('gift'), crouch:S.touch.crouch}; }""",[STAMP])
+        bb=pg.query_selector("#btnGrab").bounding_box()
+        pg.touchscreen.tap(bb["x"]+bb["width"]/2, bb["y"]+bb["height"]/2)           # toque real no 🎁
+        pg.wait_for_timeout(500)
+        s2=pg.evaluate("""async ([stamp])=>{ const S=await import('/game/state.js?v='+stamp); const g=window.__g; const r={depois:g.getData('gift'), vx:Math.round(g.body.velocity.x), crouch:S.touch.crouch}; S.touch.crouch=false; return r; }""",[STAMP])
+        print("   ",s1,s2)
+        pg.context.close()
+        assert s1["apanhado"]=="carried" and s1["crouch"] and s2["depois"]=="thrown" and abs(s2["vx"])>300 and s2["crouch"], str((s1,s2))
+        return "apanhou agachado, continuou com o ↓ premido, tocou no 🎁 e o presente foi atirado"
+
+    @test("Portal: não abre antes de 6 s de jogo a correr no nível")
+    def _():
+        errs=[]; pg=new_page(B,errs=errs,touch=True)
+        to_level1(pg); start_level(pg); pg.wait_for_selector("canvas",timeout=15000); wait_playable(pg)
+        r=pg.evaluate("""async ([stamp])=>{
+          const S=await import('/game/state.js?v='+stamp), Lv=await import('/game/level.js?v='+stamp), I=await import('/game/items.js?v='+stamp);
+          const sc=S.player.scene, p=S.player, W=ms=>new Promise(r=>setTimeout(r,ms));
+          document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
+          S.set_lives(3); S.set_awaitingStory(false); Lv.loadLevel(sc,1); S.set_awaitingQuiz(false); sc.physics.resume();
+          const out={}; const door=S.door;
+          for(let i=0;i<8;i++){ p.setPosition(door.x-30, door.y); p.setVelocity(0,0); await W(80); }     // colado ao portal desde o 1.º instante
+          await W(1200); out.t1={ms:Math.round(I.playedMs()), aq:S.awaitingQuiz};
+          await W(2500); out.t2={ms:Math.round(I.playedMs()), aq:S.awaitingQuiz};
+          for(let i=0;i<80 && !S.awaitingQuiz;i++){ p.setPosition(door.x-30, door.y); p.setVelocity(0,0); await W(100); }
+          out.t3={ms:Math.round(I.playedMs()), aq:S.awaitingQuiz};
+          return out; }""",[STAMP])
+        print("   ",r)
+        pg.context.close()
+        assert (not r["t1"]["aq"]) and (not r["t2"]["aq"]) and r["t2"]["ms"]<6000 and r["t3"]["aq"] and r["t3"]["ms"]>=5900, str(r)
+        return "portal fechado enquanto jogaste < 6 s, abre depois"
 
     @test("Progressão: cada nível que começa pede os fundos seguintes (o do mundo 2 só ao chegar ao nível 3)")
     def _():

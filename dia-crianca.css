@@ -2955,6 +2955,12 @@ body.cine-active .cine-bar-top,body.cine-active .cine-bar-bottom{height:13vh;}
 #ctcSub{ font-family: 'Nunito', system-ui, sans-serif; font-size:14px; font-weight:700; color: #1e1b4b; margin:0; }
 #ctcLine{ font-family: 'Nunito', system-ui, sans-serif; font-size:15px; font-weight:700; color: #1e1b4b; margin:10px 0 0; max-width:520px; }
 
+#ctcSkip{
+  margin-top:18px; padding:10px 20px; min-height:44px; border-radius:999px; cursor:pointer;
+  border:2px solid #1e1b4b; background: rgba(255,255,255,0.85); color:#1e1b4b;
+  font-family:'Nunito', system-ui, sans-serif; font-size:14px; font-weight:800; touch-action:manipulation;
+}
+#ctcSkip:active{ transform:scale(0.95); }
 body.hc-mode #cineDialog,body.hc-mode .cine-bar,body.hc-mode #cineTitleCard{ display:none!important; }
 
 /* =====================================================

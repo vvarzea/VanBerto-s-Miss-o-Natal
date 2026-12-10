@@ -8,9 +8,12 @@
  *                (vilao_bug_c) e o VanBerto's ressalta. Fechado, NÃO faz mal. Se o deixares ~7 s, acorda
  *                (os pés espreitam e mexem nos últimos ~1,5 s).
  *   2. AGARRAR   AGACHA-TE (↓ / S / botão ↓ no telemóvel) perto dele — ou prime X / o botão 🎁 — → levas o presente à tua frente.
- *   3. ATIRAR    prime X (ou o botão 🎁, que pulsa enquanto levas o presente) → voa na direção para onde olhas, ressalta nas paredes e DERRUBA todos
+ *   3. ATIRAR    prime X (ou o botão 🎁, que pulsa enquanto levas o presente) → voa — SEMPRE, mesmo com o ↓ ainda premido na direção para onde olhas, ressalta nas paredes e DERRUBA todos
  *                os maus que apanhar (+50, +100, +150… em cadeia). Com ↓ premido, em vez de atirar, pousa-o.
  *                Desfaz-se em confetti ao fim de 5 s, de 4 ressaltos ou de 5 maus derrubados.
+ *
+ *   (extra) CHUTAR  ir contra um presente fechado, de lado e a andar, atira-o (como a carapaça do Mário). Perto de um presente fechado
+ *                ele brilha a piscar. No telemóvel há uma vibração curta ao pisar, apanhar, atirar e chutar.
  *
  * Um presente fechado/carregado/atirado NUNCA faz mal ao VanBerto's (as crianças não se magoam com o
  * seu próprio presente). Só funciona em níveis normais (não nos bosses) — as lutas contra o boss têm as
@@ -20,14 +23,38 @@
 import {
   player, malwareGroup, starPower, inBossFight, awaitingQuiz, _overlayPaused, pausedByTeacher,
   cursors, keyS, touch, score, set_score, scoreText, set__hudDirty,
-} from "./state.js?v=20261207natal22";
-import { showFloat } from "./feedback.js?v=20261207natal22";
-import { ensureAudio, beep } from "../audio.js?v=20261207natal22";
+} from "./state.js?v=20261209natal24";
+import { showFloat } from "./feedback.js?v=20261209natal24";
+import { ensureAudio, beep } from "../audio.js?v=20261209natal24";
 
 const CLOSED_MS = 7000, WARN_MS = 5500;
 const THROW_SPEED = 430, MAX_BOUNCES = 4, MAX_LIFE_MS = 5500, MAX_KILLS = 5;
-let carried = null, carriedAt = 0, noGrabUntil = 0, prevDown = false, btnState = null;
-let hintsLeft = 3;
+let carried = null, carriedAt = 0, noGrabUntil = 0, noKickUntil = 0, prevDown = false, btnState = null, putDownArmed = false;
+let hintsLeft = 3, nearHintsLeft = 3, kickHintsLeft = 2;
+const GRAB_DX = 70, GRAB_DY = 70;                                        // alcance de «agachar para apanhar»
+const HIT_W = 42, HIT_H = 46;                                             // caixa de colisão FIXA do presente (px no ecrã)
+
+/** Vibração curta no telemóvel (Android/Chrome; o Safari do iPhone não suporta e ignora). Respeita «reduzir movimento». */
+function buzz(pattern) {
+  try {
+    if (typeof navigator === "undefined" || !navigator.vibrate) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    navigator.vibrate(pattern);
+  } catch { /* sem vibração: tudo bem */ }
+}
+
+/** O desenho do presente estica/encolhe ao andar (escalas absolutas em level.js) e a caixa de colisão do Arcade acompanhava
+ *  essa escala → chegava a 65×51 px para um desenho de ~36 px («bati sem lhe tocar»). Aqui a caixa fica sempre com o mesmo
+ *  tamanho no ecrã, encostada aos pés do desenho. */
+function fixHitbox(m) {
+  const b = m.body; if (!b) return;
+  const sx = Math.abs(m.scaleX) || 1, sy = Math.abs(m.scaleY) || 1;
+  const sw = HIT_W / sx, sh = HIT_H / sy;
+  if (Math.abs(b.sourceWidth - sw) > 0.3 || Math.abs(b.sourceHeight - sh) > 0.3) {
+    b.setSize(sw, sh, false);
+    b.setOffset((m.width - sw) / 2, m.height - sh - 2);
+  }
+}
 
 const flag = m => m && m.getData && m.getData("gift");
 const blocked = () => awaitingQuiz || _overlayPaused || pausedByTeacher || inBossFight || (player && player.scene && player.scene.physics.world.isPaused);
@@ -37,7 +64,8 @@ const facing = () => (player && player.flipX ? -1 : 1);
 /** Chamado por onHitMalware(): true = já tratado (pisão, ou presente inofensivo) → não há dano. */
 export function tryStompGift(pl, m) {
   if (!m || !m.active) return false;
-  if (flag(m)) return true;                                              // fechado / carregado / atirado: nunca magoa
+  if (flag(m) === "closed") { kickGift(pl, m); return true; }              // fechado: chuta-se de lado; nunca magoa
+  if (flag(m)) return true;                                              // carregado / atirado: nunca magoa
   if (m.getData("pattern") !== "jumper" || !m.texture || !String(m.texture.key).startsWith("vilao_bug")) return false;
   if (inBossFight || starPower || m.getData("isBoss")) return false;
   const pb = pl.body, mb = m.body;
@@ -60,6 +88,7 @@ export function tryStompGift(pl, m) {
   showFloat(scene, m.x, m.y - 46, "🎁 Pisado! +25", "#7c3aed");
   if (hintsLeft > 0) { hintsLeft--; scene.time.delayedCall(450, () => showFloat(scene, m.x, m.y - 74, "⬇ Agacha-te perto para apanhar", "#1e1b4b")); }
   ensureAudio(); beep({ freq: 420, dur: 0.07, type: "square", vol: 0.06, slideTo: 760 });
+  buzz(22);
   return true;
 }
 
@@ -83,7 +112,38 @@ function defeat(scene, e, points) {
   set_score(score + points); scoreText.setText(`🌟 Pontos: ${score}`); set__hudDirty(true);
   showFloat(scene, e.x, e.y - 44, `💥 +${points}`, "#ff6b35");
   ensureAudio(); beep({ freq: 620, dur: 0.06, type: "square", vol: 0.07, slideTo: 220 });
+  buzz(18);
   e.setActive(false).setVisible(false); if (e.body) e.body.setEnable(false);
+}
+
+
+/** CHUTAR (como a carapaça do Mário): ir contra um presente fechado, de lado e a andar, atira-o para a frente.
+ *  Não chuta se estiveres a agachar-te (queres apanhá-lo), se já levas um presente, ou nos primeiros instantes depois de o pisares. */
+function kickGift(pl, m) {
+  if (carried || blocked() || downHeld()) return false;
+  const scene = pl.scene, now = scene.time.now, pb = pl.body, mb = m.body;
+  if (!pb || !mb || now < noKickUntil) return false;
+  if (now - (m.getData("closedAt") || 0) < 450) return false;             // acabou de ser pisado
+  if (pb.bottom <= mb.top + mb.height * 0.6) return false;                // estás por cima: não é chuto
+  const dir = Math.sign(m.x - pl.x) || (pl.flipX ? -1 : 1);
+  if (Math.abs(pb.velocity.x) < 90 || Math.sign(pb.velocity.x) !== dir) return false;   // tem de vires contra ele, a andar
+  m.setData("gift", "thrown"); m.setData("thrownAt", now); m.setData("tdir", dir); m.setData("kills", 0); m.setData("bounces", 0);
+  clearGlow(m); m.setAlpha(1); m.body.setAllowGravity(true);
+  m.setVelocity(dir * THROW_SPEED, -90);
+  noKickUntil = now + 300;
+  showFloat(scene, m.x, m.y - 50, "👟 Chuto!", "#ff6b35");
+  if (kickHintsLeft > 0) { kickHintsLeft--; scene.time.delayedCall(500, () => showFloat(scene, pl.x, pl.y - 70, "Derruba os maus!", "#1e1b4b")); }
+  ensureAudio(); beep({ freq: 340, dur: 0.08, type: "square", vol: 0.07, slideTo: 700 });
+  buzz(30);
+  return true;
+}
+
+/** Brilho amarelo a piscar num presente fechado quando estás perto dele (lembra que dá para o apanhar agachando-te). */
+function setGlow(m, now) {
+  m.setTint(((now / 180) | 0) % 2 ? 0xfff2a8 : 0xffffff); m.setData("glow", true);
+}
+function clearGlow(m) {
+  if (m.getData && m.getData("glow")) { m.clearTint(); m.setData("glow", false); }
 }
 
 /** Apanha o presente FECHADO mais próximo (a menos de ~64 px). Usado por X/🎁 e por «agachar perto». */
@@ -93,14 +153,15 @@ function grabNearest(scene, now) {
   malwareGroup.getChildren().forEach(m => {
     if (!m.active || !m.visible || flag(m) !== "closed") return;
     const dx = Math.abs(m.x - player.x), dy = Math.abs(m.y - player.y);
-    if (dx < 64 && dy < 70 && dx < bd) { best = m; bd = dx; }
+    if (dx < GRAB_DX && dy < GRAB_DY && dx < bd) { best = m; bd = dx; }
   });
   if (!best) return false;
-  carried = best; carriedAt = now;
+  carried = best; carriedAt = now; putDownArmed = false;
   best.setData("gift", "carried"); best.setAlpha(1); best.setDepth(4);
-  best.body.setAllowGravity(false); best.setVelocity(0, 0);
+  best.body.setAllowGravity(false); best.setVelocity(0, 0); clearGlow(best);
   showFloat(scene, player.x, player.y - 60, "🎁 Atira com X / 🎁", "#7c3aed");
   ensureAudio(); beep({ freq: 500, dur: 0.06, type: "triangle", vol: 0.06, slideTo: 700 });
+  buzz(14);
   return true;
 }
 
@@ -110,9 +171,9 @@ export function giftAction() {
   const scene = player.scene, now = scene.time.now;
   if (carried && carried.active) {
     const m = carried, dir = facing();
-    carried = null;
+    const armed = putDownArmed; carried = null; putDownArmed = false;
     m.body.setAllowGravity(true);
-    if (downHeld() && now - carriedAt > 700) {                               // ↓ + X: pousar à frente
+    if (armed) {                                                             // ↓ carregado DE NOVO depois de apanhar + X/🎁: pousar à frente
       noGrabUntil = now + 600;                                               // não o voltar a apanhar logo a seguir
       m.setData("gift", "closed"); m.setData("closedAt", now);
       m.setVelocity(0, 0); m.x = player.x + dir * 40; ensureAudio(); beep({ freq: 300, dur: 0.05, type: "triangle", vol: 0.05 });
@@ -121,6 +182,7 @@ export function giftAction() {
     m.setData("gift", "thrown"); m.setData("thrownAt", now); m.setData("tdir", dir); m.setData("kills", 0); m.setData("bounces", 0);
     m.x = player.x + dir * 34; m.setVelocity(dir * THROW_SPEED, -90);
     ensureAudio(); beep({ freq: 380, dur: 0.09, type: "triangle", vol: 0.07, slideTo: 760 });
+    buzz([10, 20, 28]);
     return;
   }
   grabNearest(scene, now);
@@ -137,6 +199,10 @@ export function updateGifts(scene, delta) {
   // AGACHAR perto de um presente fechado = apanhá-lo (no telemóvel não é preciso procurar o botão 🎁)
   const down = downHeld();
   if (down && !prevDown && !carried && now >= noGrabUntil && !blocked()) grabNearest(scene, now);
+  // «pousar» só se carregares no ↓ DE NOVO depois de apanhar (e o mantiveres). Quem apanhou agachando-se e continua com o dedo no ↓
+  // quer ATIRAR — antes, nesse caso o 🎁/X pousava o presente e parecia que «não dá para atirar».
+  if (carried) { if (!down) putDownArmed = false; else if (!prevDown && now - carriedAt > 250) putDownArmed = true; }
+  else putDownArmed = false;
   prevDown = down;
   // o botão 🎁 pulsa enquanto levas o presente (é com ele que se atira)
   const want = !!carried;
@@ -150,8 +216,14 @@ export function updateGifts(scene, delta) {
 
   malwareGroup.getChildren().forEach(m => {
     if (!m.active) return;
+    if (m.getData("pattern") === "jumper" && m.texture && String(m.texture.key).startsWith("vilao_bug")) fixHitbox(m);
     const g = flag(m);
+    if (g !== "closed") clearGlow(m);
     if (g === "closed") {
+      if (!carried && Math.abs(m.x - player.x) < 96 && Math.abs(m.y - player.y) < 80) {          // perto: brilha e lembra o agachar
+        setGlow(m, now);
+        if (nearHintsLeft > 0 && !m.getData("nearHinted")) { m.setData("nearHinted", true); nearHintsLeft--; showFloat(scene, m.x, m.y - 56, "⬇ Agacha-te", "#7c3aed"); }
+      } else clearGlow(m);
       const age = now - (m.getData("closedAt") || now);
       m.setVelocityX(0);
       if (age > WARN_MS) {                                                    // vai acordar: os pés espreitam e mexem

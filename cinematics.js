@@ -168,6 +168,7 @@ function ensureTitleDOM() {
     <p id="ctcName"></p>
     <p id="ctcSub"></p>
     <p id="ctcLine"></p>
+    <button id="ctcSkip" type="button" aria-label="Saltar este ecrã">Saltar ⏭</button>
   `;
   document.body.appendChild(titleEl);
 }
@@ -205,6 +206,12 @@ export function playTitleCard(data, onComplete) {
   }
   titleEl.onclick = advance;
   titleEl.ontouchend = (e) => { e.preventDefault(); advance(); };
+  // natal23: «Saltar ⏭» fecha o cartão de uma vez (antes eram precisos 2 toques, ou esperar ~5 s)
+  const skip = document.getElementById("ctcSkip");
+  if (skip) {
+    skip.onclick = (e) => { e.stopPropagation(); finish(); };
+    skip.ontouchend = (e) => { e.preventDefault(); e.stopPropagation(); finish(); };
+  }
   _activeTitleAdvance = advance;
   // avança sozinho ao fim de um tempo generoso, caso ninguém toque
   clearTimeout(titleEl._autoTimer);

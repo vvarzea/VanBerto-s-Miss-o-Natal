@@ -7,23 +7,23 @@
  * As variáveis de estado vivem em state.js; aqui alteram-se com set_<nome>().
  *************************************************/
 
-import { handleBossItemCollect, handleBossMalwareCollision } from "./boss-combat.js?v=20261207natal22";
-import { vbSayRandom } from "./dialogue.js?v=20261207natal22";
-import { hitFlash } from "./dom.js?v=20261207natal22";
-import { tryStompGift } from "./gifts.js?v=20261207natal22";
-import { applyHitStop, pickPraise, showFloat } from "./feedback.js?v=20261207natal22";
-import { showGameOver } from "./flow.js?v=20261207natal22";
-import { updateHearts } from "./level.js?v=20261207natal22";
-import { saveGame } from "./overlays.js?v=20261207natal22";
-import { snapPlayerToGround } from "./rooms.js?v=20261207natal22";
-import { _critterSession, _overlayPaused, _starMelodyInterval, awaitingQuiz, collectedItemIndices, collectedRoomPipes, currentLevel, currentLevelTip, difficulty, doubleJumpActive, doubleJumpCountdown, doubleJumpTimer, getMaxLives, heartsGfx, inSecretRoom, invuln, invulnBlinkEvent, invulnEndEvent, isStarAllowedExtremo, itemCountText, itemsCollected, itemsGroup, itemsTotal, lives, livesLostThisLevel, pausedByTeacher, player, powerCountdown, powerIndicator, powered, poweredTimer, sceneRef, score, scoreText, secretRoomTemp, set__hudDirty, set__starMelodyInterval, set_awaitingQuiz, set_doubleJumpActive, set_doubleJumpCountdown, set_doubleJumpTimer, set_doubleJumpUsed, set_invuln, set_invulnBlinkEvent, set_invulnEndEvent, set_itemsCollected, set_lives, set_livesLostThisLevel, set_powerCountdown, set_powered, set_poweredTimer, set_score, set_starPower, set_starPowerCountVal, set_starPowerCountdown, set_starPowerTimer, starPower, starPowerCountVal, starPowerCountdown, starPowerTimer, tipText, touch, awaitingStory, inBossFight } from "./state.js?v=20261207natal22";
-import { globalStats, saveGlobalStats } from "./stats.js?v=20261207natal22";
-import { triggerVanBertoHappy, triggerVanBertoSad } from "./vanberto.js?v=20261207natal22";
-import { spawnShields } from "./world.js?v=20261207natal22";
-import { onSecretRoomFoundForAchievements } from "../achievements.js?v=20261207natal22";
-import { ensureAudio, SFX, beep } from "../audio.js?v=20261207natal22";
-import { LEVELS } from "../data-levels.js?v=20261207natal22";
-import { VB_HIT, VB_STAR_POWER } from "../data-flavor.js?v=20261207natal22";
+import { handleBossItemCollect, handleBossMalwareCollision } from "./boss-combat.js?v=20261209natal24";
+import { vbSayRandom } from "./dialogue.js?v=20261209natal24";
+import { hitFlash } from "./dom.js?v=20261209natal24";
+import { tryStompGift } from "./gifts.js?v=20261209natal24";
+import { applyHitStop, pickPraise, showFloat } from "./feedback.js?v=20261209natal24";
+import { showGameOver } from "./flow.js?v=20261209natal24";
+import { updateHearts } from "./level.js?v=20261209natal24";
+import { saveGame } from "./overlays.js?v=20261209natal24";
+import { snapPlayerToGround } from "./rooms.js?v=20261209natal24";
+import { _critterSession, _overlayPaused, _starMelodyInterval, awaitingQuiz, collectedItemIndices, collectedRoomPipes, currentLevel, currentLevelTip, difficulty, doubleJumpActive, doubleJumpCountdown, doubleJumpTimer, getMaxLives, heartsGfx, inSecretRoom, invuln, invulnBlinkEvent, invulnEndEvent, isStarAllowedExtremo, itemCountText, itemsCollected, itemsGroup, itemsTotal, lives, livesLostThisLevel, pausedByTeacher, player, powerCountdown, powerIndicator, powered, poweredTimer, sceneRef, score, scoreText, secretRoomTemp, set__hudDirty, set__starMelodyInterval, set_awaitingQuiz, set_doubleJumpActive, set_doubleJumpCountdown, set_doubleJumpTimer, set_doubleJumpUsed, set_invuln, set_invulnBlinkEvent, set_invulnEndEvent, set_itemsCollected, set_lives, set_livesLostThisLevel, set_powerCountdown, set_powered, set_poweredTimer, set_score, set_starPower, set_starPowerCountVal, set_starPowerCountdown, set_starPowerTimer, starPower, starPowerCountVal, starPowerCountdown, starPowerTimer, tipText, touch, awaitingStory, inBossFight } from "./state.js?v=20261209natal24";
+import { globalStats, saveGlobalStats } from "./stats.js?v=20261209natal24";
+import { triggerVanBertoHappy, triggerVanBertoSad } from "./vanberto.js?v=20261209natal24";
+import { spawnShields } from "./world.js?v=20261209natal24";
+import { onSecretRoomFoundForAchievements } from "../achievements.js?v=20261209natal24";
+import { ensureAudio, SFX, beep } from "../audio.js?v=20261209natal24";
+import { LEVELS } from "../data-levels.js?v=20261209natal24";
+import { VB_HIT, VB_STAR_POWER } from "../data-flavor.js?v=20261209natal24";
 
 // ===== Itens =====
 
@@ -267,10 +267,18 @@ export function onHitMalware(playerObj, malwareObj){
 // antes de o jogador ter tido tempo de mexer.
 const START_GRACE_MS = 2500;
 let _graceArmed = false;
-export function armStartGrace(){ _graceArmed = true; }
-export function tickStartGrace(scene){
-  if(!_graceArmed || !player || !scene) return;
-  if(awaitingQuiz || awaitingStory || _overlayPaused || pausedByTeacher || scene.physics.world.isPaused) return;   // ainda não começou
+// Relógio de JOGO do nível (natal24): conta só o tempo em que o jogo está mesmo a correr (sem cartões, quiz, pausa ou transição).
+// O portal só abre depois de MIN_PLAY_MS — garante que um nível nunca fica «feito» sem ter sido jogado.
+export const MIN_PLAY_MS = 6000;
+let _activeMs = 0;
+export function playedMs(){ return _activeMs; }
+export function playedEnough(){ return _activeMs >= MIN_PLAY_MS; }
+export function armStartGrace(){ _graceArmed = true; _activeMs = 0; }
+export function tickStartGrace(scene, delta){
+  if(!player || !scene) return;
+  const running = !(awaitingQuiz || awaitingStory || _overlayPaused || pausedByTeacher || scene.physics.world.isPaused);
+  if(running) _activeMs += Math.min(100, delta || 16);
+  if(!_graceArmed || !running) return;                                                                            // ainda não começou
   _graceArmed = false;
   if(!inBossFight && lives > 0) setInvuln(scene, START_GRACE_MS);
 }
